@@ -1,13 +1,13 @@
 using UnityEngine;
 public class NpcInteractionController : MonoBehaviour
 {
-    [Header("NPC ±âº» Á¤º¸")]
+    [Header("NPC ê¸°ë³¸ ì •ë³´")]
     [SerializeField] private NpcRole npcRole;
     [SerializeField] private DialogueLineData[] testDialogues;
-    [SerializeField] private GameObject talkPromptUI; // NPC ¸Ó¸® À§ "A ¹öÆ°: ¸» °É±â" World Space UI
+    [SerializeField] private GameObject talkPromptUI; // NPC ë¨¸ë¦¬ ìœ„ "A ë²„íŠ¼: ë§ ê±¸ê¸°" World Space UI
 
-    [Header("Meta Quest ÄÁÆ®·Ñ·¯ ÀÔ·Â")]
-    [SerializeField] private OVRInput.Button interactButton = OVRInput.Button.One; // ¿À¸¥¼Õ A ¹öÆ°
+    [Header("Meta Quest ì»¨íŠ¸ë¡¤ëŸ¬ ì…ë ¥")]
+    [SerializeField] private OVRInput.Button interactButton = OVRInput.Button.One; // ì˜¤ë¥¸ì† A ë²„íŠ¼
 
     private IDialogueService _dialogueService;
     private bool _isPlayerInRange = false;
@@ -20,7 +20,7 @@ public class NpcInteractionController : MonoBehaviour
 
     private void Start()
     {
-        // ¾À¿¡¼­ IDialogueService¸¦ ±¸ÇöÇÑ ¸Å´ÏÀú(ÆÀ¿ø B ½ºÅ©¸³Æ®) Å½»ö
+        // ì”¬ì—ì„œ IDialogueServiceë¥¼ êµ¬í˜„í•œ ë§¤ë‹ˆì €(íŒ€ì› B ìŠ¤í¬ë¦½íŠ¸) íƒìƒ‰
         foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
         {
             if (mb is IDialogueService service)
@@ -37,7 +37,7 @@ public class NpcInteractionController : MonoBehaviour
 
         if (OVRInput.GetDown(interactButton))
         {
-            // 1. ÆÀ¿ø BÀÇ ´ë»ç ½Ã½ºÅÛÀÌ ¿¬°áµÈ °æ¿ì
+            // 1. íŒ€ì› Bì˜ ëŒ€ì‚¬ ì‹œìŠ¤í…œì´ ì—°ê²°ëœ ê²½ìš°
             if (_dialogueService != null)
             {
                 if (!_dialogueService.IsDialogueActive)
@@ -45,11 +45,11 @@ public class NpcInteractionController : MonoBehaviour
                 else
                     _dialogueService.NextLine();
             }
-            // 2. ¾ÆÁ÷ ÆÀ¿ø B ½ºÅ©¸³Æ®°¡ ¾ø´Â CÆÄÆ® ´Üµ¶ Å×½ºÆ® »óÅÂÀÎ °æ¿ì
+            // 2. ì•„ì§ íŒ€ì› B ìŠ¤í¬ë¦½íŠ¸ê°€ ì—†ëŠ” CíŒŒíŠ¸ ë‹¨ë… í…ŒìŠ¤íŠ¸ ìƒíƒœì¸ ê²½ìš°
             else
             {
-                Debug.Log($"[´Üµ¶ Å×½ºÆ®] {npcRole} NPC ´ëÈ­ ½Ã½ºÅÛ È£ÃâµÊ!");
-                RecordActionByRole("´Üµ¶ Å×½ºÆ® ´ëÈ­ ¿Ï·á");
+                Debug.Log($"[ë‹¨ë… í…ŒìŠ¤íŠ¸] {npcRole} NPC ëŒ€í™” ì‹œìŠ¤í…œ í˜¸ì¶œë¨!");
+                RecordActionByRole("ë‹¨ë… í…ŒìŠ¤íŠ¸ ëŒ€í™” ì™„ë£Œ");
             }
         }
     }
@@ -80,7 +80,7 @@ public class NpcInteractionController : MonoBehaviour
 
             _dialogueService.StartTeacherAIDialogue(context, () =>
             {
-                RecordActionByRole("¼±»ı´Ô²² »óÈ² Àü´Ş ¿Ï·á");
+                RecordActionByRole("ì„ ìƒë‹˜ê»˜ ìƒí™© ì „ë‹¬ ì™„ë£Œ");
                 if (_isPlayerInRange && talkPromptUI != null) talkPromptUI.SetActive(true);
             });
         }
@@ -89,10 +89,10 @@ public class NpcInteractionController : MonoBehaviour
             _dialogueService.StartNpcDialogue(
                 npcRole,
                 testDialogues,
-                onChoiceSelected: (idx) => RecordActionByRole($"¼±ÅÃÁö {idx}¹ø ¼±ÅÃ"),
+                onChoiceSelected: (idx) => RecordActionByRole($"ì„ íƒì§€ {idx}ë²ˆ ì„ íƒ"),
                 onDialogueFinished: () =>
                 {
-                    RecordActionByRole("´ëÈ­ Á¾·á");
+                    RecordActionByRole("ëŒ€í™” ì¢…ë£Œ");
                     if (_isPlayerInRange && talkPromptUI != null) talkPromptUI.SetActive(true);
                 }
             );

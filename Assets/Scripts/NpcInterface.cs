@@ -2,10 +2,10 @@ using UnityEngine;
 
 public enum NpcRole
 {
-    Victim,   // ÇÇÇØ ÇĞ»ı
-    Bully,    // °¡ÇØ ÇĞ»ı
-    Friend,   // Ä£±¸ NPC
-    Teacher   // ¼±»ı´Ô NPC (Gemini AI)
+    Victim,   // í”¼í•´ í•™ìƒ
+    Bully,    // ê°€í•´ í•™ìƒ
+    Friend,   // ì¹œêµ¬ NPC
+    Teacher   // ì„ ìƒë‹˜ NPC (Gemini AI)
 }
 
 [System.Serializable]
@@ -13,15 +13,15 @@ public class DialogueLineData
 {
     public string speakerName;
     [TextArea] public string text;
-    public string[] choices; // ¼±ÅÃÁö°¡ ÇÊ¿äÇÑ °æ¿ì »ç¿ë
+    public string[] choices; // ì„ íƒì§€ê°€ í•„ìš”í•œ ê²½ìš° ì‚¬ìš©
 }
 
-// ÆÀ¿ø B°¡ ±¸ÇöÇÒ ´ë»ç ½Ã½ºÅÛ ±Ô¾à
+// íŒ€ì› Bê°€ êµ¬í˜„í•  ëŒ€ì‚¬ ì‹œìŠ¤í…œ ê·œì•½
 public interface IDialogueService
 {
     bool IsDialogueActive { get; }
 
-    // ÀÏ¹İ NPC(ÇÇÇØ¡¤°¡ÇØ¡¤Ä£±¸) ´ëÈ­ È£Ãâ
+    // ì¼ë°˜ NPC(í”¼í•´Â·ê°€í•´Â·ì¹œêµ¬) ëŒ€í™” í˜¸ì¶œ
     void StartNpcDialogue(
         NpcRole role,
         DialogueLineData[] lines,
@@ -29,12 +29,12 @@ public interface IDialogueService
         System.Action onDialogueFinished = null
     );
 
-    // ¼±»ı´Ô NPC Àü¿ë: Çàµ¿ ±â·Ï ¿ä¾àÀ» ³Ñ°Ü Gemini ´ëÈ­ ½ÃÀÛ
+    // ì„ ìƒë‹˜ NPC ì „ìš©: í–‰ë™ ê¸°ë¡ ìš”ì•½ì„ ë„˜ê²¨ Gemini ëŒ€í™” ì‹œì‘
     void StartTeacherAIDialogue(
         string actionContextSummary,
         System.Action onDialogueFinished = null
     );
 
-    // ´ëÈ­ Áß ¹öÆ° ÀçÀÔ·Â ½Ã ´ÙÀ½ ´ë»ç·Î ³Ñ±â±â
+    // ëŒ€í™” ì¤‘ ë²„íŠ¼ ì¬ì…ë ¥ ì‹œ ë‹¤ìŒ ëŒ€ì‚¬ë¡œ ë„˜ê¸°ê¸°
     void NextLine();
 }

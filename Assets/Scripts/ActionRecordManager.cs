@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// ±âÈ¹ ÃÊ¾ÈÀÇ 5°¡Áö ÀÚÀ¯ ´ëÀÀ Çàµ¿
+// ê¸°íš ì´ˆì•ˆì˜ 5ê°€ì§€ ììœ  ëŒ€ì‘ í–‰ë™
 public enum PlayerActionType
 {
-    TalkedToVictim,     // 1. ÇÇÇØ ÇĞ»ı¿¡°Ô ¸» °É±â
-    IntervenedBully,    // 2. °¡ÇØ ÇĞ»ı¿¡°Ô "±×¸¸ÇØ" °³ÀÔ (À§Çè Çàµ¿ ÇÇµå¹é¿ë)
-    AskedFriend,        // 3. ´Ù¸¥ Ä£±¸¿¡°Ô µµ¿ò ¿äÃ»
-    ReportedToTeacher,  // 4. ±³¹«½Ç ¼±»ı´Ô²² ¾Ë¸®±â
-    OpenedPhoneNumber           // 5. °¡»ó ÈŞ´ëÆùÀ¸·Î 117 »ó´ã ¿­±â
+    TalkedToVictim,     // 1. í”¼í•´ í•™ìƒì—ê²Œ ë§ ê±¸ê¸°
+    IntervenedBully,    // 2. ê°€í•´ í•™ìƒì—ê²Œ "ê·¸ë§Œí•´" ê°œì… (ìœ„í—˜ í–‰ë™ í”¼ë“œë°±ìš©)
+    AskedFriend,        // 3. ë‹¤ë¥¸ ì¹œêµ¬ì—ê²Œ ë„ì›€ ìš”ì²­
+    ReportedToTeacher,  // 4. êµë¬´ì‹¤ ì„ ìƒë‹˜ê»˜ ì•Œë¦¬ê¸°
+    OpenedPhoneNumber           // 5. ê°€ìƒ íœ´ëŒ€í°ìœ¼ë¡œ 117 ìƒë‹´ ì—´ê¸°
 }
 
 [Serializable]
@@ -33,7 +33,7 @@ public class ActionRecordManager : MonoBehaviour
         Instance = this;
     }
 
-    // NPC ´ëÈ­ ¿Ï·á ½Ã ¶Ç´Â 117 ÈŞ´ëÆù UI ¿ÀÇÂ ½Ã È£Ãâ
+    // NPC ëŒ€í™” ì™„ë£Œ ì‹œ ë˜ëŠ” 117 íœ´ëŒ€í° UI ì˜¤í”ˆ ì‹œ í˜¸ì¶œ
     public void RecordAction(PlayerActionType type, string detail = "")
     {
         _completedActions.Add(type);
@@ -44,28 +44,28 @@ public class ActionRecordManager : MonoBehaviour
             detail = detail
         });
 
-        Debug.Log($"[Çàµ¿ ±â·Ï ÀúÀå] {type} : {detail}");
+        Debug.Log($"[í–‰ë™ ê¸°ë¡ ì €ì¥] {type} : {detail}");
     }
 
     public bool HasDone(PlayerActionType type) => _completedActions.Contains(type);
     public IReadOnlyList<ActionHistoryItem> GetHistory() => _history;
 
-    // ÆÀ¿ø BÀÇ ¼±»ı´Ô NPC(Gemini ÇÁ·ÒÇÁÆ®)¿¡ Àü´ŞÇÒ Çàµ¿ ¿ä¾à[cite: 2]
+    // íŒ€ì› Bì˜ ì„ ìƒë‹˜ NPC(Gemini í”„ë¡¬í”„íŠ¸)ì— ì „ë‹¬í•  í–‰ë™ ìš”ì•½
     public string BuildContextForTeacherAI()
     {
-        return $"ÇÇÇØÇĞ»ı°ú ´ëÈ­ÇÔ: {HasDone(PlayerActionType.TalkedToVictim)}, " +
-               $"Ä£±¸¿Í ÇÔ²² ¿È: {HasDone(PlayerActionType.AskedFriend)}, " +
-               $"°¡ÇØÇĞ»ı¿¡°Ô Á÷Á¢ ¸»ÇÔ: {HasDone(PlayerActionType.IntervenedBully)}";
+        return $"í”¼í•´í•™ìƒê³¼ ëŒ€í™”í•¨: {HasDone(PlayerActionType.TalkedToVictim)}, " +
+               $"ì¹œêµ¬ì™€ í•¨ê»˜ ì˜´: {HasDone(PlayerActionType.AskedFriend)}, " +
+               $"ê°€í•´í•™ìƒì—ê²Œ ì§ì ‘ ë§í•¨: {HasDone(PlayerActionType.IntervenedBully)}";
     }
 
-    // ±âÈ¹ ÃÊ¾È ±âÁØ ¿£µù A, B, C ÆÇÁ¤[cite: 2]
+    // ê¸°íš ì´ˆì•ˆ ê¸°ì¤€ ì—”ë”© A, B, C íŒì •
     public string EvaluateEndingCode()
     {
         bool toldAdult = HasDone(PlayerActionType.ReportedToTeacher) || HasDone(PlayerActionType.OpenedPhoneNumber);
         bool caredVictim = HasDone(PlayerActionType.TalkedToVictim);
 
-        if (toldAdult && caredVictim) return "A"; // »óÈ² °³¼±
-        if (toldAdult && !caredVictim) return "B"; // º¸È£¡¤Á¶»ç ÁøÇà Áß
-        return "C"; // ÇĞ±³Æø·Â Áö¼Ó
+        if (toldAdult && caredVictim) return "A"; // ìƒí™© ê°œì„ 
+        if (toldAdult && !caredVictim) return "B"; // ë³´í˜¸Â·ì¡°ì‚¬ ì§„í–‰ ì¤‘
+        return "C"; // í•™êµí­ë ¥ ì§€ì†
     }
 }
