@@ -1,0 +1,165 @@
+﻿using UnityEngine;
+using UnityEngine.UI;
+
+public class VRDialogueUI : MonoBehaviour
+{
+    private Canvas canvas;
+    private Text titleText;
+    private Text bodyText;
+    private Text choiceText;
+    private Text guideText;
+
+    private Font font;
+
+    private void Build()
+    {
+        font = Resources.Load<Font>("DialogueFonts/NotoSansCJKkr-Regular");
+
+        if (font == null)
+            font = Font.CreateDynamicFontFromOSFont(
+            new string[] { "Malgun Gothic", "Noto Sans CJK KR", "Arial" },
+            32
+        );
+
+        GameObject root = new GameObject(
+            "VR_DialogueCanvas",
+            typeof(RectTransform),
+            typeof(Canvas)
+        );
+
+        canvas = root.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+
+        RectTransform rect = root.GetComponent<RectTransform>();
+
+        rect.sizeDelta = new Vector2(760, 400);
+        rect.localScale = Vector3.one * 0.002f;
+
+        Image background = root.AddComponent<Image>();
+        background.color = new Color(0.07f, 0.12f, 0.19f, 0.96f);
+
+        titleText = CreateText(
+            "Speaker", 30, 20, -10, 720, 60
+        );
+
+        titleText.color = new Color(0.55f, 0.85f, 1f);
+
+        bodyText = CreateText(
+            "Dialogue", 29, 20, -75, 720, 125
+        );
+
+        choiceText = CreateText(
+            "Choices", 25, 20, -205, 720, 145
+        );
+
+        guideText = CreateText(
+            "Guide", 19, 20, -355, 720, 40
+        );
+
+        guideText.color = Color.yellow;
+
+        root.SetActive(false);
+    }
+
+    private Text CreateText(
+        string name,
+        int size,
+        float x,
+        float y,
+        float width,
+        float height)
+    {
+        GameObject obj = new GameObject(
+            name,
+            typeof(RectTransform),
+            typeof(Text)
+        );
+
+        obj.transform.SetParent(canvas.transform, false);
+
+        RectTransform rect = obj.GetComponent<RectTransform>();
+
+        rect.anchorMin = new Vector2(0, 1);
+        rect.anchorMax = new Vector2(0, 1);
+        rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = new Vector2(x, y);
+        rect.sizeDelta = new Vector2(width, height);
+
+        Text text = obj.GetComponent<Text>();
+
+        text.font = font;
+        text.fontSize = size;
+        text.color = Color.white;
+        text.alignment = TextAnchor.UpperLeft;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
+
+        return text;
+    }
+
+    public void Show(
+        string speaker,
+        string message,
+        string[] choices,
+        int selected)
+    {
+        if (canvas == null)
+            Build();
+
+        canvas.gameObject.SetActive(true);
+
+        titleText.text = speaker;
+        bodyText.text = message;
+        choiceText.text = "";
+
+        if (choices != null)
+        {
+            for (int i = 0; i < choices.Length; i++)
+            {
+                choiceText.text +=
+                    (i == selected ? "> " : "  ")
+                    + choices[i] + "\n";
+            }
+        }
+
+        guideText.text =
+            "A: 확인 / B: 선택 변경";
+
+        UpdatePosition();
+    }
+
+    void LateUpdate()
+    {
+        if (canvas != null && canvas.gameObject.activeSelf)
+            UpdatePosition();
+    }
+
+    private void UpdatePosition()
+    {
+        Camera cam = Camera.main;
+
+        if (cam == null || canvas == null)
+            return;
+
+        canvas.transform.position =
+            cam.transform.position
+            + cam.transform.forward * 2f;
+
+        canvas.transform.rotation =
+            cam.transform.rotation;
+    }
+
+    public void Hide()
+    {
+        if (canvas != null)
+            canvas.gameObject.SetActive(false);
+    }
+
+    void OnDestroy()
+    {
+        if (canvas != null)
+            Destroy(canvas.gameObject);
+    }
+}
+
+
