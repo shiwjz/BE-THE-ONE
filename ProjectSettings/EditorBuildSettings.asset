@@ -6,11 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/VRSettingScene.unity
-    guid: 28ac428ee035eca4b888e78e4ea3dc68
-  - enabled: 1
     path: Assets/Scenes/SchoolBuilding_A.unity
     guid: 9a1e452b347804d13b30c0a99b854cfb
+  - enabled: 1
+    path: Assets/Scenes/VRSettingScene.unity
+    guid: 28ac428ee035eca4b888e78e4ea3dc68
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: b690cfd8df3e34c70a634daa0be2bfd2, type: 2}
