@@ -1,195 +1,315 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class DialogueManager : MonoBehaviour
+public class DialogueManager : MonoBehaviour, IDialogueService
 {
-    private NPCDialogue currentNPC;
-    private string currentText;
-    private bool isAnswered;
-    private bool isWaiting;
     private GeminiAPI geminiAPI;
+    private VRDialogueUI dialogueUI;
+    private NPCSpeech dialogueSpeech;
+
+    private DialogueLineData[] lines;
+    private int lineIndex;
+    private int choiceIndex;
+    private bool waiting;
+    private bool active;
+    private int lastInputFrame = -1;
+
+    private Action<int> choiceCallback;
+    private Action finishCallback;
+
+    private NpcRole currentRole;
+
+    public bool IsDialogueActive => active;
 
     void Awake()
     {
+        dialogueSpeech = GetComponent<NPCSpeech>();
+
+        if (dialogueSpeech == null)
+            dialogueSpeech = gameObject.AddComponent<NPCSpeech>();
+
         geminiAPI = GetComponent<GeminiAPI>();
 
         if (geminiAPI == null)
             geminiAPI = gameObject.AddComponent<GeminiAPI>();
+
+        dialogueUI = GetComponent<VRDialogueUI>();
+
+        if (dialogueUI == null)
+            dialogueUI = gameObject.AddComponent<VRDialogueUI>();
     }
 
-    private void RequestAI(int index)
+    public void StartNpcDialogue(
+        NpcRole role,
+        DialogueLineData[] lines,
+        Action<int> onChoiceSelected = null,
+        Action onDialogueFinished = null)
     {
-        string choice = currentNPC.choices[index];
+        if (active) return;
 
-        string fallback =
-            index < currentNPC.responses.Length
-            ? currentNPC.responses[index]
-            : "함께 해결 방법을 찾아보자.";
+        currentRole = role;
 
-        isWaiting = true;
-        currentText = "선생님이 생각하고 있어요...";
+        this.lines = lines != null && lines.Length > 0
+            ? lines
+            : GetDefaultLines(role);
 
-        currentNPC.GetComponent<NPCSpeech>()?.StopSpeech();
+        choiceCallback = onChoiceSelected;
+        finishCallback = onDialogueFinished;
 
-        string situation =
-            index == 0
-            ? "친구와 갈등이 생겨 상황을 설명하려는 학생"
-            : "친구 문제로 상담을 요청하는 학생";
+        active = true;
+        waiting = false;
+        lineIndex = 0;
+        choiceIndex = 0;
+        lastInputFrame = Time.frameCount;
+
+        ShowLine();
+    }
+
+    public void StartTeacherAIDialogue(
+        string actionContextSummary,
+        Action onDialogueFinished = null)
+    {
+        if (active) return;
+
+        currentRole = NpcRole.Teacher;
+        active = true;
+        waiting = true;
+        finishCallback = onDialogueFinished;
+        lastInputFrame = Time.frameCount;
+
+        dialogueUI.Show(
+            "선생님",
+            "선생님이 상황을 확인하고 있어요...",
+            null,
+            0
+        );
 
         StartCoroutine(geminiAPI.GenerateResponse(
-            situation + ". 선택한 대사: " + choice,
+            actionContextSummary,
             answer =>
             {
-                currentText =
-                    string.IsNullOrWhiteSpace(answer)
-                    ? fallback
-                    : answer;
+                if (!active) return;
+
+                waiting = false;
 
                 if (string.IsNullOrWhiteSpace(answer))
+                {
+                    answer = "알려줘서 고마워. 혼자 해결하려 하지 말고 선생님과 함께 해결해 보자.";
                     Debug.LogWarning("Fallback dialogue used.");
+                }
 
-                isWaiting = false;
-                isAnswered = true;
+                lines = new DialogueLineData[]
+                {
+                    new DialogueLineData
+                    {
+                        speakerName = "선생님",
+                        text = answer
+                    }
+                };
 
-                currentNPC.GetComponent<NPCSpeech>()?
-                    .Speak(currentText);
+                lineIndex = 0;
+                choiceIndex = 0;
+
+                ShowLine();
             }
         ));
     }
 
-    private GUIStyle textStyle;
-    private GUIStyle buttonStyle;
-    private GUIStyle titleStyle;
-
-    void Update()
+    private void ShowLine()
     {
-        if (Mouse.current == null) return;
-
-        if (currentNPC != null) return;
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (lines == null || lineIndex >= lines.Length)
         {
-            if (Camera.main == null) return;
-
-            Ray ray = Camera.main.ScreenPointToRay(
-                Mouse.current.position.ReadValue());
-
-            if (Physics.Raycast(ray, out RaycastHit hit))
-            {
-                NPCDialogue npc =
-                    hit.collider.GetComponentInParent<NPCDialogue>();
-
-                if (npc != null)
-                {
-                    StartDialogue(npc);
-                }
-            }
+            EndDialogue();
+            return;
         }
+
+        choiceIndex = 0;
+
+        DialogueLineData line = lines[lineIndex];
+
+        dialogueSpeech?.Speak(line.text);
+
+        dialogueUI.Show(
+            line.speakerName,
+            line.text,
+            line.choices,
+            choiceIndex
+        );
     }
 
-    public void StartDialogue(NPCDialogue npc)
+    public void NextLine()
     {
-        currentNPC = npc;
-        currentText = npc.greeting;
-        npc.GetComponent<NPCSpeech>()?.Speak(currentText);
-        isAnswered = false;
+        if (!active || waiting) return;
+
+        if (lastInputFrame == Time.frameCount)
+            return;
+
+        lastInputFrame = Time.frameCount;
+
+        DialogueLineData line = lines[lineIndex];
+
+        if (line.choices != null && line.choices.Length > 0)
+        {
+            choiceCallback?.Invoke(choiceIndex);
+            Debug.Log("Choice selected: " + choiceIndex);
+        }
+
+        lineIndex++;
+
+        if (lineIndex >= lines.Length)
+            EndDialogue();
+        else
+            ShowLine();
+    }
+
+    public void ChangeChoice()
+    {
+        if (!active || waiting || lines == null)
+            return;
+
+        DialogueLineData line = lines[lineIndex];
+
+        if (line.choices == null || line.choices.Length == 0)
+            return;
+
+        choiceIndex = (choiceIndex + 1) % line.choices.Length;
+
+        dialogueUI.Show(
+            line.speakerName,
+            line.text,
+            line.choices,
+            choiceIndex
+        );
     }
 
     public void EndDialogue()
     {
-        if (currentNPC != null)
-            currentNPC.GetComponent<NPCSpeech>()?.StopSpeech();
+        if (!active) return;
 
-        currentNPC = null;
-        currentText = "";
-        isAnswered = false;
+        StopAllCoroutines();
+
+        active = false;
+        waiting = false;
+
+        dialogueSpeech?.StopSpeech();
+        dialogueUI.Hide();
+
+        Action completed = finishCallback;
+        finishCallback = null;
+        choiceCallback = null;
+
+        Debug.Log("Dialogue finished: " + currentRole);
+
+        completed?.Invoke();
     }
 
-    void OnGUI()
+    void Update()
     {
-        if (currentNPC == null) return;
+        if (active && OVRInput.GetDown(OVRInput.Button.Two))
+            ChangeChoice();
 
-        textStyle = new GUIStyle(GUI.skin.label);
-        textStyle.fontSize = 20;
-        textStyle.wordWrap = true;
-        textStyle.normal.textColor = Color.white;
+        // PC 테스트 전용 입력
+        if (gameObject.scene.name != "Test_Jeongheon")
+            return;
 
-        titleStyle = new GUIStyle(textStyle);
-        titleStyle.fontSize = 23;
-        titleStyle.fontStyle = FontStyle.Bold;
+        Keyboard kb = Keyboard.current;
 
-        buttonStyle = new GUIStyle(GUI.skin.button);
-        buttonStyle.fontSize = 18;
+        if (kb == null) return;
 
-        float width = Mathf.Min(600f, Screen.width - 30f);
-        float height = 240f;
-
-        Rect panel = new Rect(
-            (Screen.width - width) / 2,
-            Screen.height - height - 20,
-            width,
-            height
-        );
-
-        GUI.Box(panel, "");
-
-        GUILayout.BeginArea(new Rect(
-            panel.x + 20,
-            panel.y + 15,
-            panel.width - 40,
-            panel.height - 25
-        ));
-
-        GUILayout.Label(currentNPC.npcName, titleStyle);
-        GUILayout.Space(10);
-        GUILayout.Label(currentText, textStyle);
-        GUILayout.Space(15);
-
-        if (isWaiting)
+        if (!active)
         {
-            GUILayout.Label("AI 응답 생성 중...", textStyle);
-        }
-        else if (!isAnswered)
-        {
-            for (int i = 0;
-                 i < currentNPC.choices.Length; i++)
-            {
-                if (GUILayout.Button(
-                    currentNPC.choices[i],
-                    buttonStyle,
-                    GUILayout.Height(35)))
-                {
-                    if (currentNPC.gameObject.name == "NPC_Teacher")
-                    {
-                        RequestAI(i);
-                        break;
-                    }
+            if (kb.digit1Key.wasPressedThisFrame)
+                StartNpcDialogue(NpcRole.Victim, null);
 
-                    if (i < currentNPC.responses.Length)
-                    {
-                        currentText =
-                            currentNPC.responses[i];
-                    }
+            else if (kb.digit2Key.wasPressedThisFrame)
+                StartNpcDialogue(NpcRole.Bully, null);
 
-                    currentNPC.GetComponent<NPCSpeech>()?.Speak(currentText);
-                    isAnswered = true;
-                    break;
-                }
-            }
+            else if (kb.digit3Key.wasPressedThisFrame)
+                StartNpcDialogue(NpcRole.Friend, null);
+
+            else if (kb.digit4Key.wasPressedThisFrame)
+                StartTeacherAIDialogue(
+                    "학교에서 친구가 괴롭힘을 당하는 상황을 목격했습니다."
+                );
         }
         else
         {
-            if (GUILayout.Button(
-                "대화 종료",
-                buttonStyle,
-                GUILayout.Height(35)))
-            {
-                EndDialogue();
-            }
-        }
+            if (kb.tabKey.wasPressedThisFrame)
+                ChangeChoice();
 
-        GUILayout.EndArea();
+            if (kb.spaceKey.wasPressedThisFrame)
+                NextLine();
+
+            if (kb.escapeKey.wasPressedThisFrame)
+                EndDialogue();
+        }
+    }
+
+    private DialogueLineData[] GetDefaultLines(NpcRole role)
+    {
+        switch (role)
+        {
+            case NpcRole.Victim:
+                return new DialogueLineData[]
+                {
+                    new DialogueLineData
+                    {
+                        speakerName = "피해 학생",
+                        text = "요즘 친구들이 나를 계속 놀려서 힘들어.",
+                        choices = new string[]
+                        {
+                            "괜찮아? 내가 도와줄게.",
+                            "선생님께 함께 말씀드리자."
+                        }
+                    },
+                    new DialogueLineData
+                    {
+                        speakerName = "피해 학생",
+                        text = "내 이야기를 들어줘서 고마워."
+                    }
+                };
+
+            case NpcRole.Bully:
+                return new DialogueLineData[]
+                {
+                    new DialogueLineData
+                    {
+                        speakerName = "가해 학생",
+                        text = "그냥 장난친 건데 왜 그래?",
+                        choices = new string[]
+                        {
+                            "상대방이 싫어하면 장난이 아니야.",
+                            "친구에게 사과하는 게 어떨까?"
+                        }
+                    },
+                    new DialogueLineData
+                    {
+                        speakerName = "가해 학생",
+                        text = "내 행동에 대해 다시 생각해 볼게."
+                    }
+                };
+
+            default:
+                return new DialogueLineData[]
+                {
+                    new DialogueLineData
+                    {
+                        speakerName = "친구",
+                        text = "나도 그 상황을 봤어. 어떻게 해야 할까?",
+                        choices = new string[]
+                        {
+                            "피해 학생을 도와주자.",
+                            "선생님께 상황을 알려드리자."
+                        }
+                    },
+                    new DialogueLineData
+                    {
+                        speakerName = "친구",
+                        text = "그래. 우리 함께 도와주자."
+                    }
+                };
+        }
     }
 }
-
 
