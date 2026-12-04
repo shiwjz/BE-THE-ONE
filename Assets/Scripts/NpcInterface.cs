@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public enum NpcRole
 {
@@ -25,14 +26,14 @@ public interface IDialogueService
     void StartNpcDialogue(
         NpcRole role,
         DialogueLineData[] lines,
-        System.Action<int> onChoiceSelected = null,
-        System.Action onDialogueFinished = null
+        Action<int> onChoiceSelected = null,
+        Action onDialogueFinished = null
     );
 
     // 선생님 NPC 전용: 행동 기록 요약을 넘겨 Gemini 대화 시작
     void StartTeacherAIDialogue(
         string actionContextSummary,
-        System.Action onDialogueFinished = null
+        Action onDialogueFinished = null
     );
 
     // 대화 중 버튼 재입력 시 다음 대사로 넘기기
