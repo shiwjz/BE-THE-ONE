@@ -144,3 +144,7 @@ crashlytics-build.properties
 *.key
 .env
 **/gemini-key*
+
+# Meta XR Dev Agent (each computer has its own IP and token)
+/Assets/Resources/DevAgentSettings.asset
+/Assets/Resources/DevAgentSettings.asset.meta
