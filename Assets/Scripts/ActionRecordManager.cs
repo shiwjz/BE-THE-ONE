@@ -6,10 +6,14 @@ using UnityEngine;
 public enum PlayerActionType
 {
     TalkedToVictim,     // 1. 피해 학생에게 말 걸기
+    BottleGiven,
+    VictimAskedHelp,
+    CoachingCompassion,
+    UnsafeConfront,
     IntervenedBully,    // 2. 가해 학생에게 "그만해" 개입 (위험 행동 피드백용)
     AskedFriend,        // 3. 다른 친구에게 도움 요청
     ReportedToTeacher,  // 4. 교무실 선생님께 알리기
-    OpenedPhoneNumber           // 5. 가상 휴대폰으로 117 상담 열기
+    Called117           // 5. 가상 휴대폰으로 117 상담 열기
 }
 
 [Serializable]
@@ -61,7 +65,7 @@ public class ActionRecordManager : MonoBehaviour
     // 기획 초안 기준 엔딩 A, B, C 판정
     public string EvaluateEndingCode()
     {
-        bool toldAdult = HasDone(PlayerActionType.ReportedToTeacher) || HasDone(PlayerActionType.OpenedPhoneNumber);
+        bool toldAdult = HasDone(PlayerActionType.ReportedToTeacher) || HasDone(PlayerActionType.Called117);
         bool caredVictim = HasDone(PlayerActionType.TalkedToVictim);
 
         if (toldAdult && caredVictim) return "A"; // 상황 개선
