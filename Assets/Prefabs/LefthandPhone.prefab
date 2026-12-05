@@ -1524,6 +1524,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2726774478572898630}
   - component: {fileID: 2908667363044085285}
+  - component: {fileID: 7307177377814139647}
   m_Layer: 0
   m_Name: LefthandPhone
   m_TagString: Untagged
@@ -1572,6 +1573,20 @@ MonoBehaviour:
   guideSubtitle: "\uD559\uAD50\uD3ED\uB825 \uC2E0\uACE0\uC13C\uD130 117\uC785\uB2C8\uB2E4.
     \uB3C4\uC6C0\uC774 \uD544\uC694\uD558\uBA74 \uC5B8\uC81C\uB4E0 \uB9D0\uC500\uD574
     \uC8FC\uC138\uC694."
+--- !u!114 &7307177377814139647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3502953493033963984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ff1a615248eaa6409f999e3e5aac6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaceCameraUI
+  targetCamera: {fileID: 0}
+  lockZRotation: 1
 --- !u!1 &4174261729690432841
 GameObject:
   m_ObjectHideFlags: 0
@@ -1706,7 +1721,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &4395992690687626507
@@ -2109,7 +2124,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &4880051933523138756
@@ -2459,7 +2474,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &5470452672762022458
@@ -3439,7 +3454,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7782120927385361386}
-  m_LocalRotation: {x: -0, y: -0.92441654, z: -0, w: 0.38138443}
+  m_LocalRotation: {x: 0, y: 0.2588191, z: 0, w: 0.9659258}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.0006, y: 0.0006, z: 1.0000001}
   m_ConstrainProportionsScale: 0
@@ -3448,7 +3463,7 @@ RectTransform:
   - {fileID: 888221924818044728}
   - {fileID: 418661462767439284}
   m_Father: {fileID: 2726774478572898630}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 30, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
