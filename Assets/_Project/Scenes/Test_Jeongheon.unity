@@ -149,6 +149,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53d431abdbc24574cb5e20e7f51e9c2f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
+  victimSpeech: {fileID: 480837841}
+  bullySpeech: {fileID: 1770729859}
+  friendSpeech: {fileID: 1691005565}
+  teacherSpeech: {fileID: 430200906}
+  debugStage: 1
+  testRole: 0
+  testText: "\uC544\uAE4C \uB9CE\uC774 \uB180\uB790\uC9C0?"
 --- !u!4 &235218512
 Transform:
   m_ObjectHideFlags: 0
@@ -499,6 +506,7 @@ GameObject:
   - component: {fileID: 430200906}
   - component: {fileID: 430200908}
   - component: {fileID: 430200907}
+  - component: {fileID: 430200909}
   m_Layer: 0
   m_Name: NPC_Teacher
   m_TagString: Untagged
@@ -670,6 +678,18 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.2
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &430200909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 430200900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afddb921c1d2eb14eb14a96b662f5a78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCSpeech
 --- !u!1 &480837835
 GameObject:
   m_ObjectHideFlags: 0
@@ -686,6 +706,7 @@ GameObject:
   - component: {fileID: 480837841}
   - component: {fileID: 480837843}
   - component: {fileID: 480837842}
+  - component: {fileID: 480837844}
   m_Layer: 0
   m_Name: NPC_01
   m_TagString: Untagged
@@ -857,6 +878,18 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.2
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &480837844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 480837835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afddb921c1d2eb14eb14a96b662f5a78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCSpeech
 --- !u!21 &767641102
 Material:
   serializedVersion: 8
@@ -1400,6 +1433,7 @@ GameObject:
   - component: {fileID: 1691005565}
   - component: {fileID: 1691005567}
   - component: {fileID: 1691005566}
+  - component: {fileID: 1691005568}
   m_Layer: 0
   m_Name: NPC_03
   m_TagString: Untagged
@@ -1571,6 +1605,18 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.2
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1691005568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1691005559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afddb921c1d2eb14eb14a96b662f5a78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCSpeech
 --- !u!1 &1770729853
 GameObject:
   m_ObjectHideFlags: 0
@@ -1587,6 +1633,7 @@ GameObject:
   - component: {fileID: 1770729859}
   - component: {fileID: 1770729861}
   - component: {fileID: 1770729860}
+  - component: {fileID: 1770729862}
   m_Layer: 0
   m_Name: NPC_02
   m_TagString: Untagged
@@ -1758,6 +1805,18 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.2
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1770729862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770729853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afddb921c1d2eb14eb14a96b662f5a78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCSpeech
 --- !u!1001 &2054598850
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -8,6 +8,33 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
     private VRDialogueUI dialogueUI;
     private NPCSpeech dialogueSpeech;
 
+    [Header("NPC Spatial Audio")]
+    [SerializeField] private NPCSpeech victimSpeech;
+    [SerializeField] private NPCSpeech bullySpeech;
+    [SerializeField] private NPCSpeech friendSpeech;
+    [SerializeField] private NPCSpeech teacherSpeech;
+
+    private NPCSpeech SpeechOf(NpcRole role)
+    {
+        switch (role)
+        {
+            case NpcRole.Victim: return victimSpeech;
+            case NpcRole.Bully: return bullySpeech;
+            case NpcRole.Friend: return friendSpeech;
+            case NpcRole.Teacher: return teacherSpeech;
+            default: return null;
+        }
+    }
+
+    private void StopAllSpeech()
+    {
+        dialogueSpeech?.StopSpeech();
+        victimSpeech?.StopSpeech();
+        bullySpeech?.StopSpeech();
+        friendSpeech?.StopSpeech();
+        teacherSpeech?.StopSpeech();
+    }
+
     private DialogueLineData[] lines;
     private int lineIndex;
     private int choiceIndex;
@@ -149,7 +176,8 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
 
         DialogueLineData line = lines[lineIndex];
 
-        dialogueSpeech?.Speak(line.text);
+        StopAllSpeech();
+        (SpeechOf(currentRole) ?? dialogueSpeech)?.Speak(line.text);
 
         dialogueUI.Show(
             line.speakerName,
@@ -213,7 +241,7 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         active = false;
         waiting = false;
 
-        dialogueSpeech?.StopSpeech();
+        StopAllSpeech();
         dialogueUI.Hide();
 
         Action completed = finishCallback;
@@ -369,6 +397,7 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         }
     }
 }
+
 
 
 
