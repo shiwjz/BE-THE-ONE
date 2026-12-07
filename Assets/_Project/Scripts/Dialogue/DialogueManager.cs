@@ -270,6 +270,15 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
 
         if (kb == null) return;
 
+        if (validationRunning)
+            return;
+
+        if (kb.f9Key.wasPressedThisFrame)
+        {
+            RunValidation();
+            return;
+        }
+
         if (kb.f8Key.wasPressedThisFrame)
         {
             geminiAPI.forceFailure =
@@ -412,6 +421,7 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         }
     }
 }
+
 
 
 
