@@ -12,6 +12,13 @@ public class WitnessSceneDirector : MonoBehaviour
     public Transform deskToShake;
     public Transform talkTarget;
 
+    [Header("Sound Effects")]
+    public AudioSource laughAudio;
+    public AudioSource deskKickAudio;
+
+    public float kickSoundDelay = 0.5f;
+    public float kickSoundDuration = 0.8f;
+
     [Header("Victim Spot")]
     public Transform victimSpot;
 
@@ -136,8 +143,16 @@ public class WitnessSceneDirector : MonoBehaviour
         yield return new WaitForSeconds(2.8f);
 
         // 3. 비웃기
+        // 웃음 효과음 재생
+        if (laughAudio != null)
+            laughAudio.Play();
+
         yield return PlayAnimation(
             bully, "Laugh", 9.8f);
+
+        // 웃음 효과음 종료
+        if (laughAudio != null)
+            laughAudio.Stop();
 
         // 4. 조롱하기
         yield return PlayAnimation(
@@ -146,9 +161,13 @@ public class WitnessSceneDirector : MonoBehaviour
         // 5. 책상 차기
         PlayState(bully, "Kick");
 
-        yield return new WaitForSeconds(0.7f);
+        // 발이 책상에 닿을 때까지 대기
+        yield return new WaitForSeconds(kickSoundDelay);
 
-        // 책상 흔들기
+        // 책상 차는 효과음 재생
+        StartCoroutine(PlayDeskKickSound());
+
+        // 효과음과 동시에 책상 흔들기
         yield return StartCoroutine(ShakeDesk());
 
         yield return new WaitForSeconds(0.8f);
@@ -238,6 +257,19 @@ public class WitnessSceneDirector : MonoBehaviour
         Debug.Log("목격 장면 종료");
     }
 
+    // 책상 차는 효과음 일정 시간만 재생
+    IEnumerator PlayDeskKickSound()
+    {
+        if (deskKickAudio == null)
+            yield break;
+
+        deskKickAudio.Play();
+
+        yield return new WaitForSeconds(kickSoundDuration);
+
+        deskKickAudio.Stop();
+    }
+
     // 피해 학생 위치와 회전 변경
     IEnumerator MoveVictimSpot(
         Vector3 targetPosition,
@@ -325,53 +357,51 @@ public class WitnessSceneDirector : MonoBehaviour
     }
 
     // 책상 흔들기
-    
-IEnumerator ShakeDesk()
-{
-    if (deskToShake == null)
+    IEnumerator ShakeDesk()
     {
-        Debug.LogWarning("책상이 연결되지 않았습니다!");
-        yield break;
+        if (deskToShake == null)
+        {
+            Debug.LogWarning("책상이 연결되지 않았습니다!");
+            yield break;
+        }
+
+        Debug.Log("책상 흔들기 시작: " + deskToShake.name);
+
+        Vector3 originalPosition = deskToShake.localPosition;
+        Quaternion originalRotation = deskToShake.localRotation;
+
+        float elapsed = 0f;
+        float duration = 0.9f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / duration);
+            float strength = 1f - progress;
+
+            float shake = Mathf.Sin(elapsed * 35f) * strength;
+
+            // 좌우로 최대 18cm 흔들기
+            deskToShake.localPosition =
+                originalPosition +
+                new Vector3(
+                    shake * 0.18f,
+                    Mathf.Abs(shake) * 0.025f,
+                    0f
+                );
+
+            // 최대 6도 기울이기
+            deskToShake.localRotation =
+                originalRotation *
+                Quaternion.Euler(0f, 0f, shake * 6f);
+
+            yield return null;
+        }
+
+        deskToShake.localPosition = originalPosition;
+        deskToShake.localRotation = originalRotation;
+
+        Debug.Log("책상 흔들기 완료");
     }
-
-    Debug.Log("책상 흔들기 시작: " + deskToShake.name);
-
-    Vector3 originalPosition = deskToShake.localPosition;
-    Quaternion originalRotation = deskToShake.localRotation;
-
-    float elapsed = 0f;
-    float duration = 0.9f;
-
-    while (elapsed < duration)
-    {
-        elapsed += Time.deltaTime;
-
-        float progress = Mathf.Clamp01(elapsed / duration);
-        float strength = 1f - progress;
-
-        float shake = Mathf.Sin(elapsed * 35f) * strength;
-
-        // 좌우로 최대 18cm 흔들기
-        deskToShake.localPosition =
-            originalPosition +
-            new Vector3(
-                shake * 0.18f,
-                Mathf.Abs(shake) * 0.025f,
-                0f
-            );
-
-        // 최대 6도 기울이기
-        deskToShake.localRotation =
-            originalRotation *
-            Quaternion.Euler(0f, 0f, shake * 6f);
-
-        yield return null;
-    }
-
-    deskToShake.localPosition = originalPosition;
-    deskToShake.localRotation = originalRotation;
-
-    Debug.Log("책상 흔들기 완료");
-}
-
 }

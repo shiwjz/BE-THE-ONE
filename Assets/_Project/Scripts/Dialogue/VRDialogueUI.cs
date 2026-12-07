@@ -1,9 +1,43 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class VRDialogueUI : MonoBehaviour
 {
+        [SerializeField] private Canvas prefabCanvas;
+    [SerializeField] private TMP_Text nameText;
+    [SerializeField] private TMP_Text npcText;
+    [SerializeField] private TMP_Text playerText;
+    [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text prefabChoiceText;
+    [SerializeField] private TMP_Text prefabGuideText;
+
     private Canvas canvas;
+    [Header("NPC Dialogue Position")]
+    public Transform viewer;
+    public float sideOffset = 1.1f;
+    public float heightOffset = 1.3f;
+
+    private Transform currentNpc;
+
+
+    public void ShowNpcLine(string name, string text)
+    {
+        Show(name, text, null, 0);
+    }
+
+    public void ShowPlayerLine(string text)
+    {
+        if (playerText != null)
+            playerText.text = string.IsNullOrEmpty(text)
+                ? "" : "나: " + text;
+    }
+
+    public void ShowStatus(string text)
+    {
+        if (statusText != null)
+            statusText.text = text;
+    }
     private Text titleText;
     private Text bodyText;
     private Text choiceText;
@@ -103,6 +137,29 @@ public class VRDialogueUI : MonoBehaviour
         string[] choices,
         int selected)
     {
+        if (prefabCanvas != null)
+        {
+            prefabCanvas.gameObject.SetActive(true);
+            nameText.text = speaker;
+            npcText.text = message;
+            prefabChoiceText.text = "";
+
+            if (choices != null)
+            {
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    prefabChoiceText.text +=
+                        (i == selected ? "> " : "  ")
+                        + choices[i] + "\n";
+                }
+            }
+
+            prefabGuideText.text =
+                "A: 확인 / B: 선택 변경";
+
+            return;
+        }
+
         if (canvas == null)
             Build();
 
@@ -129,10 +186,18 @@ public class VRDialogueUI : MonoBehaviour
     }
 
     void LateUpdate()
+{
+    if (prefabCanvas != null &&
+        prefabCanvas.gameObject.activeInHierarchy)
     {
-        if (canvas != null && canvas.gameObject.activeSelf)
-            UpdatePosition();
+        UpdateNpcCanvasPosition();
     }
+    else if (canvas != null &&
+             canvas.gameObject.activeSelf)
+    {
+        UpdatePosition();
+    }
+}
 
     private void UpdatePosition()
     {
@@ -151,6 +216,11 @@ public class VRDialogueUI : MonoBehaviour
 
     public void Hide()
     {
+        if (prefabCanvas != null)
+            prefabCanvas.gameObject.SetActive(false);
+
+        ShowPlayerLine("");
+        ShowStatus("");
         if (canvas != null)
             canvas.gameObject.SetActive(false);
     }
@@ -160,6 +230,48 @@ public class VRDialogueUI : MonoBehaviour
         if (canvas != null)
             Destroy(canvas.gameObject);
     }
+
+    public void SetTarget(Transform npc)
+{
+    currentNpc = npc;
+    UpdateNpcCanvasPosition();
+}
+
+private void UpdateNpcCanvasPosition()
+{
+    if (prefabCanvas == null || currentNpc == null)
+        return;
+
+    Transform uiTransform = prefabCanvas.transform;
+
+    Vector3 right = currentNpc.right;
+    right.y = 0f;
+    right.Normalize();
+
+    // NPC 옆에 대화창 배치
+    uiTransform.position =
+        currentNpc.position
+        + right * sideOffset
+        + Vector3.up * heightOffset;
+
+    Transform cameraTransform = viewer;
+
+    if (cameraTransform == null && Camera.main != null)
+        cameraTransform = Camera.main.transform;
+
+    if (cameraTransform == null)
+        return;
+
+    // 대화창이 플레이어를 바라보게 회전
+    Vector3 direction =
+        uiTransform.position - cameraTransform.position;
+
+    direction.y = 0f;
+
+    if (direction.sqrMagnitude > 0.001f)
+        uiTransform.rotation =
+            Quaternion.LookRotation(direction);
+}
 }
 
 

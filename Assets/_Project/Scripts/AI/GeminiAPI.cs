@@ -5,7 +5,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
-public class GeminiAPI : MonoBehaviour
+public partial class GeminiAPI : MonoBehaviour
 {
     private const string URL =
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
@@ -183,3 +183,4 @@ public class GeminiAPI : MonoBehaviour
         }
     }
 }
+
