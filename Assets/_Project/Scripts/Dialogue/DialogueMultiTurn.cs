@@ -32,6 +32,42 @@ public partial class DialogueManager
         StartCoroutine(Turn(role, null, wav));
     }
 
+    private string teacherContext = "";
+
+    private void CheckTeacherReport(NpcTurnResult result)
+    {
+        if (TeacherState.Phase !=
+            TeacherPhase.Counseling)
+            return;
+
+        if (!result.reportWho || !result.reportWhat)
+        {
+            Debug.Log("[Teacher] More information needed");
+            return;
+        }
+
+        string reply =
+            "알려줘서 정말 고마워. 혼자 해결하려고 하지 않아도 돼. 선생님이 바로 확인할게.";
+
+        lines = new DialogueLineData[]
+        {
+            new DialogueLineData
+            {
+                speakerName = "선생님",
+                text = reply
+            }
+        };
+
+        lineIndex = 0;
+        ShowLine();
+        dialogueUI.ShowPlayerLine(result.transcript);
+
+        TeacherState.Phase = TeacherPhase.Done;
+        TeacherState.RaiseReportDone();
+
+        Debug.Log("[Teacher] REPORT SUCCESS");
+    }
+
     private string BuildSystemPrompt(NpcRole role)
     {
         var common = Resources.Load<TextAsset>(
@@ -48,7 +84,7 @@ public partial class DialogueManager
 
         return common.text + "\n\n" +
             persona.text +
-            "\n현재 피해 학생 마음 단계: " + debugStage;
+            "\n현재 피해 학생 마음 단계: " + debugStage + "\n행동 기록: " + teacherContext;
     }
 
     private string NameOf(NpcRole role)
@@ -65,6 +101,10 @@ public partial class DialogueManager
     private IEnumerator Turn(
         NpcRole role, string text, byte[] wav)
     {
+        if (role == NpcRole.Teacher &&
+            TeacherState.Phase != TeacherPhase.Counseling)
+            yield break;
+
         if (active && currentRole != role)
             yield break;
 
@@ -151,5 +191,9 @@ public partial class DialogueManager
             $"감정: {result.emotion}");
 
         OnTurnResult?.Invoke(role, result);
+
+        if (role == NpcRole.Teacher)
+            CheckTeacherReport(result);
     }
 }
+

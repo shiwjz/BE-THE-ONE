@@ -72,48 +72,69 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
     {
         if (active) return;
 
-        currentRole = NpcRole.Teacher;
-        active = true;
-        waiting = true;
-        finishCallback = onDialogueFinished;
-        lastInputFrame = Time.frameCount;
+        switch (TeacherState.Phase)
+        {
+            case TeacherPhase.Office:
+                geminiAPI.ClearHistory(NpcRole.Teacher);
 
-        dialogueUI.Show(
-            "선생님",
-            "선생님이 상황을 확인하고 있어요...",
-            null,
-            0
-        );
-
-        StartCoroutine(geminiAPI.GenerateResponse(
-            actionContextSummary,
-            answer =>
-            {
-                if (!active) return;
-
-                waiting = false;
-
-                if (string.IsNullOrWhiteSpace(answer))
-                {
-                    answer = "알려줘서 고마워. 혼자 해결하려 하지 말고 선생님과 함께 해결해 보자.";
-                    Debug.LogWarning("Fallback dialogue used.");
-                }
-
-                lines = new DialogueLineData[]
-                {
-                    new DialogueLineData
+                StartNpcDialogue(
+                    NpcRole.Teacher,
+                    new DialogueLineData[]
                     {
-                        speakerName = "선생님",
-                        text = answer
-                    }
-                };
+                        new DialogueLineData
+                        {
+                            speakerName = "선생님",
+                            text = "그래, 여기는 다른 선생님들도 계시니까 상담실에서 이야기하자."
+                        }
+                    },
+                    null,
+                    () =>
+                    {
+                        TeacherState.Phase =
+                            TeacherPhase.Walking;
 
-                lineIndex = 0;
-                choiceIndex = 0;
+                        TeacherState.RaiseOfficeTalkDone();
+                    });
+                break;
 
-                ShowLine();
-            }
-        ));
+            case TeacherPhase.Walking:
+                return;
+
+            case TeacherPhase.Counseling:
+                teacherContext = actionContextSummary;
+
+                StartNpcDialogue(
+                    NpcRole.Teacher,
+                    new DialogueLineData[]
+                    {
+                        new DialogueLineData
+                        {
+                            speakerName = "선생님",
+                            text = "무슨 일인지 천천히 말해줄래?"
+                        }
+                    },
+                    null,
+                    () =>
+                    {
+                        if (TeacherState.Phase ==
+                            TeacherPhase.Done)
+                            onDialogueFinished?.Invoke();
+                    });
+                break;
+
+            case TeacherPhase.Done:
+                StartNpcDialogue(
+                    NpcRole.Teacher,
+                    new DialogueLineData[]
+                    {
+                        new DialogueLineData
+                        {
+                            speakerName = "선생님",
+                            text = "선생님이 지금 확인하러 갈게."
+                        }
+                    });
+                break;
+        }
     }
 
     private void ShowLine()
@@ -216,6 +237,14 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         Keyboard kb = Keyboard.current;
 
         if (kb == null) return;
+
+        if (kb.f6Key.wasPressedThisFrame && !active)
+        {
+            TeacherState.Phase = TeacherPhase.Counseling;
+            Debug.Log("[Teacher] Counseling test mode");
+            StartTeacherAIDialogue("PC test");
+            return;
+        }
 
         if (kb.yKey.wasPressedThisFrame)
         {
@@ -340,6 +369,7 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         }
     }
 }
+
 
 
 
