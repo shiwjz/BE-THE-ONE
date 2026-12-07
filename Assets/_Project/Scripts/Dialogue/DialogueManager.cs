@@ -48,6 +48,33 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
     private NpcRole currentRole;
 
     public bool IsDialogueActive => active;
+    // 현재 음성 대화가 가능한 NPC 확인
+public bool TryGetVoiceRole(out NpcRole role)
+{
+    role = currentRole;
+
+    if (!active || waiting)
+        return false;
+
+    if (currentRole == NpcRole.Teacher &&
+        TeacherState.Phase != TeacherPhase.Counseling)
+        return false;
+
+    return true;
+}
+
+// 녹음된 음성을 현재 대화 중인 NPC에게 전달
+public void SendRecordedAudio(NpcRole role, byte[] wav)
+{
+    if (!TryGetVoiceRole(out NpcRole activeRole))
+        return;
+
+    if (role != activeRole)
+        return;
+
+    SendPlayerAudio(role, wav);
+}
+
 
     void Awake()
     {
@@ -76,6 +103,13 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         if (active) return;
 
         currentRole = role;
+
+        NPCSpeech npcSpeech = SpeechOf(role);
+
+dialogueUI.SetTarget(
+    npcSpeech != null ? npcSpeech.transform : null
+);
+
 
         this.lines = lines != null && lines.Length > 0
             ? lines
@@ -263,8 +297,10 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
             ChangeChoice();
 
         // PC 테스트 전용 입력
-        if (gameObject.scene.name != "Test_Jeongheon")
-            return;
+       // PC 테스트 전용 입력
+if (gameObject.scene.name != "Test_Jeongheon" &&
+    gameObject.scene.name != "SchoolBuilding_A")
+    return;
 
         Keyboard kb = Keyboard.current;
 

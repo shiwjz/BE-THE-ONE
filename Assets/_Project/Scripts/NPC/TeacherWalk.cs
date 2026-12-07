@@ -19,6 +19,16 @@ public class TeacherWalk : MonoBehaviour
 
     private bool moving = false;
     private bool arrived = false;
+    void OnEnable()
+{
+    TeacherState.OnOfficeTalkDone += GoToCounseling;
+}
+
+void OnDisable()
+{
+    TeacherState.OnOfficeTalkDone -= GoToCounseling;
+}
+
 
     [ContextMenu("Test Move")]
     public void GoToCounseling()
@@ -39,9 +49,9 @@ public class TeacherWalk : MonoBehaviour
     }
 
     IEnumerator Move()
-    {
-        moving = true;
-
+{
+    moving = true;
+    TeacherState.Phase = TeacherPhase.Walking;
         // 1. 대화 종료
         animator.SetBool("IsTalking", false);
         animator.SetBool("IsWalking", true);
@@ -151,8 +161,11 @@ public class TeacherWalk : MonoBehaviour
         }
 
         arrived = true;
-        moving = false;
+moving = false;
 
-        Debug.Log("선생님 상담실 이동 완료");
+TeacherState.Phase = TeacherPhase.Counseling;
+
+Debug.Log("선생님 상담실 이동 완료");
+
     }
 }
