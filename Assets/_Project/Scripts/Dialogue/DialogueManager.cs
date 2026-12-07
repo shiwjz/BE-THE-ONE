@@ -217,6 +217,26 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
 
         if (kb == null) return;
 
+        if (kb.yKey.wasPressedThisFrame)
+        {
+            string path = System.IO.Path.Combine(
+                Application.streamingAssetsPath,
+                "test.wav");
+
+            if (System.IO.File.Exists(path))
+            {
+                SendPlayerAudio(
+                    active ? currentRole : testRole,
+                    System.IO.File.ReadAllBytes(path));
+            }
+            else
+            {
+                Debug.LogWarning("test.wav not found.");
+            }
+
+            return;
+        }
+
         if (kb.tKey.wasPressedThisFrame)
         {
             SendPlayerText(
@@ -320,5 +340,6 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         }
     }
 }
+
 
 
