@@ -7,12 +7,29 @@ public class NPCSpeech : MonoBehaviour
 
     private string speechText = "";
     private bool isSpeaking;
+    private float stopTime;
+
+    void Update()
+    {
+        if (isSpeaking && Time.time >= stopTime)
+            StopSpeech();
+    }
+
+    void OnDisable()
+    {
+        if (audioSource != null)
+            StopSpeech();
+    }
 
     void Awake()
     {
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
-        audioSource.spatialBlend = 0.5f;
+        audioSource.spatialBlend = 1f;
+        audioSource.loop = true;
+        audioSource.minDistance = 1f;
+        audioSource.maxDistance = 15f;
+        audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
         audioSource.volume = 0.25f;
 
         mumbleClip = CreateMumble();
@@ -20,7 +37,15 @@ public class NPCSpeech : MonoBehaviour
 
     public void Speak(string text)
     {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            StopSpeech();
+            return;
+        }
+
         speechText = text;
+        stopTime = Time.time +
+            Mathf.Max(0.3f, text.Length * 0.08f);
         isSpeaking = true;
 
         audioSource.Stop();
@@ -69,4 +94,5 @@ public class NPCSpeech : MonoBehaviour
         return clip;
     }
 }
+
 
