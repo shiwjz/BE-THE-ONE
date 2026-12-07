@@ -38,3 +38,38 @@ public interface IDialogueService
     // 대화 중 버튼 재입력 시 다음 대사로 넘기기
     void NextLine();
 }
+[System.Serializable]
+public class NpcTurnResult
+{
+    public string transcript;
+    public string reply;
+    public string emotion;
+    public string[] labels;
+    public bool reportWho, reportWhat, reportWhere;
+}
+
+public interface IVoiceDialogue
+{
+    void SendPlayerAudio(NpcRole role, byte[] wav);
+    void SendPlayerText(NpcRole role, string text);
+    event System.Action<NpcRole, NpcTurnResult> OnTurnResult;
+}
+
+public enum TeacherPhase
+{
+    Office, Walking, Counseling, Done
+}
+
+public static class TeacherState
+{
+    public static TeacherPhase Phase = TeacherPhase.Office;
+
+    public static event System.Action OnOfficeTalkDone;
+    public static event System.Action OnReportDone;
+
+    public static void RaiseOfficeTalkDone()
+        => OnOfficeTalkDone?.Invoke();
+
+    public static void RaiseReportDone()
+        => OnReportDone?.Invoke();
+}

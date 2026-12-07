@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class DialogueManager : MonoBehaviour, IDialogueService
+public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDialogue
 {
     private GeminiAPI geminiAPI;
     private VRDialogueUI dialogueUI;
@@ -217,6 +217,14 @@ public class DialogueManager : MonoBehaviour, IDialogueService
 
         if (kb == null) return;
 
+        if (kb.tKey.wasPressedThisFrame)
+        {
+            SendPlayerText(
+                active ? currentRole : testRole,
+                testText);
+            return;
+        }
+
         if (!active)
         {
             if (kb.digit1Key.wasPressedThisFrame)
@@ -286,7 +294,7 @@ public class DialogueManager : MonoBehaviour, IDialogueService
                     new DialogueLineData
                     {
                         speakerName = "가해 학생",
-                        text = "내 행동에 대해 다시 생각해 볼게."
+                        text = "그냥 장난이었다니까?"
                     }
                 };
 
@@ -306,10 +314,11 @@ public class DialogueManager : MonoBehaviour, IDialogueService
                     new DialogueLineData
                     {
                         speakerName = "친구",
-                        text = "그래. 우리 함께 도와주자."
+                        text = "무서워... 봤다고는 말해줄 수 있어."
                     }
                 };
         }
     }
 }
+
 

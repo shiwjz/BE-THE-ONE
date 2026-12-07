@@ -1,0 +1,155 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+
+public partial class DialogueManager
+{
+    public event Action<NpcRole, NpcTurnResult> OnTurnResult;
+
+    [Header("Victim Stage")]
+    [Range(1, 3)]
+    public int debugStage = 1;
+
+    [Header("PC Test - T")]
+    public NpcRole testRole = NpcRole.Victim;
+
+    [TextArea]
+    public string testText = "아까 많이 놀랐지?";
+
+    public void SendPlayerText(NpcRole role, string text)
+    {
+        if (waiting || string.IsNullOrWhiteSpace(text))
+            return;
+
+        StartCoroutine(Turn(role, text, null));
+    }
+
+    public void SendPlayerAudio(NpcRole role, byte[] wav)
+    {
+        if (waiting || wav == null || wav.Length == 0)
+            return;
+
+        StartCoroutine(Turn(role, null, wav));
+    }
+
+    private string BuildSystemPrompt(NpcRole role)
+    {
+        var common = Resources.Load<TextAsset>(
+            "Prompts/common");
+
+        var persona = Resources.Load<TextAsset>(
+            "Prompts/" + role.ToString().ToLowerInvariant());
+
+        if (common == null || persona == null)
+        {
+            Debug.LogWarning("Prompt file missing.");
+            return null;
+        }
+
+        return common.text + "\n\n" +
+            persona.text +
+            "\n현재 피해 학생 마음 단계: " + debugStage;
+    }
+
+    private string NameOf(NpcRole role)
+    {
+        switch (role)
+        {
+            case NpcRole.Victim: return "피해 학생";
+            case NpcRole.Bully: return "가해 학생";
+            case NpcRole.Friend: return "친구";
+            default: return "선생님";
+        }
+    }
+
+    private IEnumerator Turn(
+        NpcRole role, string text, byte[] wav)
+    {
+        if (active && currentRole != role)
+            yield break;
+
+        if (!active)
+        {
+            StartNpcDialogue(role, new DialogueLineData[]
+            {
+                new DialogueLineData
+                {
+                    speakerName = NameOf(role),
+                    text = "..."
+                }
+            });
+        }
+
+        waiting = true;
+
+        dialogueUI.ShowStatus("생각하는 중...");
+
+        if (text != null)
+            dialogueUI.ShowPlayerLine(text);
+
+        NpcTurnResult result = null;
+        string prompt = BuildSystemPrompt(role);
+
+        if (prompt != null)
+        {
+            yield return geminiAPI.SendTurn(
+                role, prompt, text, wav,
+                r => result = r);
+        }
+
+        waiting = false;
+        dialogueUI.ShowStatus("");
+
+        if (result == null)
+        {
+            Debug.LogWarning("[Gemini] Fallback");
+
+            lines = role == NpcRole.Teacher
+                ? new DialogueLineData[]
+                {
+                    new DialogueLineData
+                    {
+                        speakerName = "선생님",
+                        text = "무슨 일이 있었는지 알려줄래?"
+                    }
+                }
+                : GetDefaultLines(role);
+
+            lineIndex = 0;
+            ShowLine();
+            yield break;
+        }
+
+        if (string.IsNullOrWhiteSpace(result.transcript))
+        {
+            dialogueUI.ShowNpcLine(
+                NameOf(role),
+                "잘 못 들었어. 다시 말해줄래?");
+
+            yield break;
+        }
+
+        lines = new DialogueLineData[]
+        {
+            new DialogueLineData
+            {
+                speakerName = NameOf(role),
+                text = result.reply
+            }
+        };
+
+        lineIndex = 0;
+        ShowLine();
+
+        dialogueUI.ShowPlayerLine(result.transcript);
+
+        Debug.Log(
+            $"[Turn] {role} | " +
+            $"나: {result.transcript} | " +
+            $"대답: {result.reply} | " +
+            $"라벨: {string.Join(",", result.labels)} | " +
+            $"감정: {result.emotion}");
+
+        OnTurnResult?.Invoke(role, result);
+    }
+}
