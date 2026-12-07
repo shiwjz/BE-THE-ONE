@@ -144,19 +144,7 @@ public partial class DialogueManager
         {
             Debug.LogWarning("[Gemini] Fallback");
 
-            lines = role == NpcRole.Teacher
-                ? new DialogueLineData[]
-                {
-                    new DialogueLineData
-                    {
-                        speakerName = "선생님",
-                        text = "무슨 일이 있었는지 알려줄래?"
-                    }
-                }
-                : GetDefaultLines(role);
-
-            lineIndex = 0;
-            ShowLine();
+            StartFallbackChoices(role);
             yield break;
         }
 
@@ -196,4 +184,5 @@ public partial class DialogueManager
             CheckTeacherReport(result);
     }
 }
+
 

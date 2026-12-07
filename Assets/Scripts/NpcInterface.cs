@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public enum NpcRole
 {
@@ -13,6 +13,7 @@ public class DialogueLineData
 {
     public string speakerName;
     [TextArea] public string text;
+    public string[] choiceLabels;
     public string[] choices; // 선택지가 필요한 경우 사용
 }
 
@@ -73,3 +74,4 @@ public static class TeacherState
     public static void RaiseReportDone()
         => OnReportDone?.Invoke();
 }
+

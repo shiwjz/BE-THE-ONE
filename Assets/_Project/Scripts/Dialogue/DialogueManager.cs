@@ -200,6 +200,9 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
 
         if (line.choices != null && line.choices.Length > 0)
         {
+            if (HandleFallbackChoice(line))
+                return;
+
             choiceCallback?.Invoke(choiceIndex);
             Debug.Log("Choice selected: " + choiceIndex);
         }
@@ -237,6 +240,7 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         if (!active) return;
 
         StopAllCoroutines();
+        fallbackMode = false;
 
         active = false;
         waiting = false;
@@ -265,6 +269,17 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         Keyboard kb = Keyboard.current;
 
         if (kb == null) return;
+
+        if (kb.f8Key.wasPressedThisFrame)
+        {
+            geminiAPI.forceFailure =
+                !geminiAPI.forceFailure;
+
+            Debug.Log("[TEST] Force Failure: "
+                + geminiAPI.forceFailure);
+
+            return;
+        }
 
         if (kb.f6Key.wasPressedThisFrame && !active)
         {
@@ -397,6 +412,8 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
         }
     }
 }
+
+
 
 
 
