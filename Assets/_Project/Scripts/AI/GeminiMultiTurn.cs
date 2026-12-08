@@ -29,12 +29,16 @@ public partial class GeminiAPI
                     Environment.SpecialFolder.LocalApplicationData),
                 "BE-THE-ONE", "gemini-key.txt");
 
+            Debug.Log("[Gemini] 실제 검색 경로: " + path);
+            Debug.Log("[Gemini] 파일 존재 여부: " + File.Exists(path));
+
             return File.Exists(path)
                 ? File.ReadAllText(path).Trim()
                 : null;
         }
-        catch
+        catch (Exception e)
         {
+            Debug.LogError("[Gemini] 파일 읽기 오류: " + e.Message);
             return null;
         }
     }
@@ -48,11 +52,24 @@ public partial class GeminiAPI
     {
         string key = LoadKey();
 
-        if (forceFailure || string.IsNullOrEmpty(key))
+        Debug.Log("[Gemini] Force Failure: " + forceFailure);
+        Debug.Log("[Gemini] Key Loaded: " + !string.IsNullOrEmpty(key));
+
+        if (forceFailure)
         {
+            Debug.LogError("[Gemini] 강제 실패 모드 활성화");
             callback(null);
             yield break;
         }
+
+        if (string.IsNullOrEmpty(key))
+        {
+            Debug.LogError("[Gemini] API 키 읽기 실패");
+            callback(null);
+            yield break;
+        }
+
+        Debug.Log("[Gemini] API 요청 준비 완료");
 
         if (!history.ContainsKey(role))
             history[role] = new List<JObject>();
@@ -132,10 +149,13 @@ public partial class GeminiAPI
 
             if (req.result != UnityWebRequest.Result.Success)
             {
+                Debug.LogError("[Gemini] HTTP: " + req.responseCode);
+                Debug.LogError("[Gemini] Error: " + req.error);
+                Debug.LogError("[Gemini] Response: " + req.downloadHandler.text);
+
                 callback(null);
                 yield break;
             }
-
             NpcTurnResult result = null;
 
             try
