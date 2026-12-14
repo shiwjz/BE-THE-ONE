@@ -40401,81 +40401,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4169223047241396, guid: 4af7da65169b48c47b3b86e7d6323744, type: 3}
   m_PrefabInstance: {fileID: 1819805426}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1821345391
+--- !u!1 &1821345391 stripped
 GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 1800441678683970738, guid: a3cbeab4b5800894b8a52d9c1e8c4c74, type: 3}
+  m_PrefabInstance: {fileID: 52179838289706594}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1821345392}
-  - component: {fileID: 1821345394}
-  - component: {fileID: 1821345393}
-  m_Layer: 5
-  m_Name: Image
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1821345392
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1821345391}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 52179838289706595}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1821345393
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1821345391}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1579445bcf90ab34fb1a48f6e5155927, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &1821345394
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1821345391}
-  m_CullTransparentMesh: 1
 --- !u!1001 &1825451712
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -42333,6 +42263,7 @@ MonoBehaviour:
   laughingFriend: {fileID: 1934357734}
   laughingFriendRoot: {fileID: 1556699855}
   observingFriendRoot: {fileID: 330138636}
+  observerTremble: {fileID: 0}
   bullyRoot: {fileID: 176066809}
   victimRoot: {fileID: 1218132986}
   bullyVrm: {fileID: 338499863}
@@ -48407,17 +48338,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 6284669009156572992, guid: a3cbeab4b5800894b8a52d9c1e8c4c74, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1821345392}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a3cbeab4b5800894b8a52d9c1e8c4c74, type: 3}
---- !u!224 &52179838289706595 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 6284669009156572992, guid: a3cbeab4b5800894b8a52d9c1e8c4c74, type: 3}
-  m_PrefabInstance: {fileID: 52179838289706594}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &286065518359805734
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48940,6 +48863,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VictimTrustAnimation
   trustManager: {fileID: 1755356617}
   animator: {fileID: 1481212466}
+  vrm: {fileID: 0}
+  playerTarget: {fileID: 0}
 --- !u!1001 &8231048063832678361
 PrefabInstance:
   m_ObjectHideFlags: 0
