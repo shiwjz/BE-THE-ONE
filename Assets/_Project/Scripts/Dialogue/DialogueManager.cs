@@ -40,6 +40,11 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
     private int choiceIndex;
     private bool waiting;
     private bool active;
+    [SerializeField] private bool voiceOnlyDialogue;
+    private bool scenarioEnded;
+    private bool bottleThanksPending;
+    private bool victimAskedForHelp;
+    public bool ScenarioEnded => scenarioEnded;
     private int lastInputFrame = -1;
 
     private Action<int> choiceCallback;
@@ -100,7 +105,7 @@ public void SendRecordedAudio(NpcRole role, byte[] wav)
         Action<int> onChoiceSelected = null,
         Action onDialogueFinished = null)
     {
-        if (active) return;
+        if (active || scenarioEnded) return;
 
         currentRole = role;
 
@@ -124,6 +129,8 @@ dialogueUI.SetTarget(
         choiceIndex = 0;
         lastInputFrame = Time.frameCount;
 
+        dialogueUI.ShowPlayerLine("");
+        dialogueUI.ShowStatus("");
         ShowLine();
     }
 
@@ -131,7 +138,7 @@ dialogueUI.SetTarget(
         string actionContextSummary,
         Action onDialogueFinished = null)
     {
-        if (active) return;
+        if (active || scenarioEnded) return;
 
         switch (TeacherState.Phase)
         {
@@ -293,13 +300,18 @@ dialogueUI.SetTarget(
 
     void Update()
     {
-        if (active && OVRInput.GetDown(OVRInput.Button.Two))
+        if (scenarioEnded) return;
+        if (!voiceOnlyDialogue && active && OVRInput.GetDown(OVRInput.Button.Two))
             ChangeChoice();
+
+        if (bottleThanksPending && !waiting && (!active || currentRole == NpcRole.Victim))
+            ShowBottleThanks();
 
         // PC 테스트 전용 입력
        // PC 테스트 전용 입력
 if (gameObject.scene.name != "Test_Jeongheon" &&
-    gameObject.scene.name != "SchoolBuilding_A")
+    gameObject.scene.name != "SchoolBuilding_A" &&
+    gameObject.scene.name != "SchoolBuilding_A_16week")
     return;
 
         Keyboard kb = Keyboard.current;
@@ -391,8 +403,47 @@ if (gameObject.scene.name != "Test_Jeongheon" &&
         }
     }
 
+    public void ShowBottleThanks()
+    {
+        if (scenarioEnded)
+            return;
+        if (waiting || (active && currentRole != NpcRole.Victim))
+        {
+            bottleThanksPending = true;
+            return;
+        }
+
+        bottleThanksPending = false;
+
+        var thanks = new DialogueLineData
+        {
+            speakerName = NameOf(NpcRole.Victim),
+            text = "나 주는 거야? 고마워, 잘 마실게."
+        };
+
+        if (!active)
+        {
+            StartNpcDialogue(NpcRole.Victim, new[] { thanks });
+            return;
+        }
+
+        lines = new[] { thanks };
+        lineIndex = 0;
+        dialogueUI.ShowPlayerLine("");
+        ShowLine();
+    }
+
+    public void CloseForScenarioEnd()
+    {
+        scenarioEnded = true;
+        EndDialogue();
+    }
+
     private DialogueLineData[] GetDefaultLines(NpcRole role)
     {
+        if (voiceOnlyDialogue)
+            return GetVoiceOpening(role);
+
         switch (role)
         {
             case NpcRole.Victim:
@@ -456,12 +507,20 @@ if (gameObject.scene.name != "Test_Jeongheon" &&
                 };
         }
     }
+
+    private DialogueLineData[] GetVoiceOpening(NpcRole role)
+    {
+        string opening = role switch
+        {
+            NpcRole.Victim => debugStage >= 3 ? "혹시 나 좀 도와줄 수 있어?"
+                : debugStage == 2 ? "아까 일 때문에 아직 좀 무서워." : "나 혼자 있고 싶어.",
+            NpcRole.Bully => "그냥 장난친 건데 왜 그래?",
+            _ => "나도 봤어. 근데 나까지 괴롭히면 어떡해?"
+        };
+
+        if (role == NpcRole.Victim && debugStage >= 3)
+            victimAskedForHelp = true;
+
+        return new[] { new DialogueLineData { speakerName = NameOf(role), text = opening } };
+    }
 }
-
-
-
-
-
-
-
-

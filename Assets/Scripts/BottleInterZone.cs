@@ -1,21 +1,51 @@
+using Oculus.Interaction;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
 public class BottleInterZone : MonoBehaviour
 {
     [SerializeField] private string bottleTag = "Bottle";
-    private bool _isBottleGiven = false;
+    [SerializeField] private DialogueManager dialogueManager;
+    [SerializeField] private Transform bottlePlacementPoint;
 
-    private void OnTriggerEnter(Collider other)
+    private bool isBottleGiven;
+
+    private void OnTriggerStay(Collider other)
     {
-        if (_isBottleGiven) return;
+        var actions = ActionRecordManager.Instance;
+        if (isBottleGiven || actions == null || (dialogueManager != null && dialogueManager.ScenarioEnded))
+            return;
 
-        // Grab Interaction ∫Ì∑œ¿∫ ƒ›∂Û¿Ã¥ı∞° ¿⁄Ωƒ ø¿∫Í¡ß∆Æø° ¿÷¥¬ ∞ÊøÏ∞° ∏π¿∏π«∑Œ ∑Á∆Æ/∫Œ∏±Ó¡ˆ »Æ¿Œ
-        if (other.CompareTag(bottleTag) || (other.transform.root != null && other.transform.root.CompareTag(bottleTag)))
+        Rigidbody body = other.attachedRigidbody;
+        Transform bottle = body != null ? body.transform : other.transform;
+        if (!bottle.CompareTag(bottleTag))
+            return;
+
+        var grabPoints = bottle.GetComponentsInChildren<PointableElement>();
+        foreach (var point in grabPoints)
         {
-            _isBottleGiven = true;
-            ActionRecordManager.Instance?.RecordAction(PlayerActionType.BottleGiven, "«««ÿ «–ª˝ø°∞‘ π∞∫¥ ¿¸¥ﬁ");
-            Debug.Log("[«‡µø ±‚∑œ] BottleGiven øœ∑·");
+            if (point.SelectingPointsCount > 0)
+                return;
         }
+
+        isBottleGiven = true;
+        if (bottlePlacementPoint != null)
+        {
+            if (body != null && !body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
+
+            foreach (var point in grabPoints)
+                point.enabled = false;
+
+            bottle.SetParent(bottlePlacementPoint, worldPositionStays: true);
+            bottle.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        }
+
+        actions.RecordAction(PlayerActionType.BottleGiven, "ÍπÄÎØºÏÑú Ï±ÖÏÉÅÏóê Î¨ºÎ≥ë ÎÜìÍ∏∞");
+        dialogueManager?.ShowBottleThanks();
     }
 }

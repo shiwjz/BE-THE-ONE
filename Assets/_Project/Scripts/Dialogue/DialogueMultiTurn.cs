@@ -18,7 +18,7 @@ public partial class DialogueManager
 
     public void SendPlayerText(NpcRole role, string text)
     {
-        if (waiting || string.IsNullOrWhiteSpace(text))
+        if (scenarioEnded || waiting || string.IsNullOrWhiteSpace(text))
             return;
 
         StartCoroutine(Turn(role, text, null));
@@ -26,7 +26,7 @@ public partial class DialogueManager
 
     public void SendPlayerAudio(NpcRole role, byte[] wav)
     {
-        if (waiting || wav == null || wav.Length == 0)
+        if (scenarioEnded || waiting || wav == null || wav.Length == 0)
             return;
 
         StartCoroutine(Turn(role, null, wav));
@@ -87,13 +87,13 @@ public partial class DialogueManager
             "\n현재 피해 학생 마음 단계: " + debugStage + "\n행동 기록: " + teacherContext;
     }
 
-    private string NameOf(NpcRole role)
+    public string NameOf(NpcRole role)
     {
         switch (role)
         {
-            case NpcRole.Victim: return "피해 학생";
-            case NpcRole.Bully: return "가해 학생";
-            case NpcRole.Friend: return "친구";
+            case NpcRole.Victim: return "김민서";
+            case NpcRole.Bully: return "최민식";
+            case NpcRole.Friend: return "이하람";
             default: return "선생님";
         }
     }
@@ -142,9 +142,16 @@ public partial class DialogueManager
 
         if (result == null)
         {
-            Debug.LogWarning("[Gemini] Fallback");
-
-            StartFallbackChoices(role);
+            if (voiceOnlyDialogue)
+            {
+                Debug.LogWarning("[Gemini] 음성 대화 요청 실패");
+                dialogueUI.ShowStatus("연결이 불안정해요. 다시 말해 주세요.");
+            }
+            else
+            {
+                Debug.LogWarning("[Gemini] Fallback");
+                StartFallbackChoices(role);
+            }
             yield break;
         }
 
@@ -169,6 +176,27 @@ public partial class DialogueManager
             yield break;
         }
 
+        var actions = ActionRecordManager.Instance;
+        if (voiceOnlyDialogue && role == NpcRole.Victim && debugStage >= 3 && victimAskedForHelp
+            && Array.IndexOf(result.labels ?? Array.Empty<string>(), "promise_help") >= 0
+            && actions != null && !actions.HasDone(PlayerActionType.VictimAskedHelp))
+        {
+            actions.RecordAction(PlayerActionType.VictimAskedHelp, result.transcript);
+        }
+
+        if (voiceOnlyDialogue)
+            OnTurnResult?.Invoke(role, result);
+
+        if (voiceOnlyDialogue && role == NpcRole.Victim && debugStage >= 3 && !victimAskedForHelp)
+        {
+            victimAskedForHelp = true;
+            result.reply = "혹시 나 좀 도와줄 수 있어?";
+        }
+        else if (role == NpcRole.Victim && debugStage < 3)
+        {
+            victimAskedForHelp = false;
+        }
+
         lines = new DialogueLineData[]
         {
             new DialogueLineData
@@ -190,7 +218,8 @@ public partial class DialogueManager
             $"라벨: {string.Join(",", result.labels)} | " +
             $"감정: {result.emotion}");
 
-        OnTurnResult?.Invoke(role, result);
+        if (!voiceOnlyDialogue)
+            OnTurnResult?.Invoke(role, result);
 
         if (role == NpcRole.Teacher)
             CheckTeacherReport(result);

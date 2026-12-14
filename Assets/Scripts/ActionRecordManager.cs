@@ -13,7 +13,8 @@ public enum PlayerActionType
     IntervenedBully,    // 2. 가해 학생에게 "그만해" 개입 (위험 행동 피드백용)
     AskedFriend,        // 3. 다른 친구에게 도움 요청
     ReportedToTeacher,  // 4. 교무실 선생님께 알리기
-    Called117           // 5. 가상 휴대폰으로 117 상담 열기
+    Called117,         // 5. 가상 휴대폰 117 안내 듣기 완료
+    SupportedVictim
 }
 
 [Serializable]
@@ -28,6 +29,8 @@ public class ActionRecordManager : MonoBehaviour
 {
     public static ActionRecordManager Instance { get; private set; }
 
+    [SerializeField] private DialogueManager dialogueManager;
+
     private readonly HashSet<PlayerActionType> _completedActions = new HashSet<PlayerActionType>();
     private readonly List<ActionHistoryItem> _history = new List<ActionHistoryItem>();
 
@@ -37,7 +40,50 @@ public class ActionRecordManager : MonoBehaviour
         Instance = this;
     }
 
-    // NPC 대화 완료 시 또는 117 휴대폰 UI 오픈 시 호출
+    private void OnEnable()
+    {
+        if (dialogueManager != null)
+            dialogueManager.OnTurnResult += RecordVoiceAction;
+    }
+
+    private void OnDisable()
+    {
+        if (dialogueManager != null)
+            dialogueManager.OnTurnResult -= RecordVoiceAction;
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private void RecordVoiceAction(NpcRole role, NpcTurnResult result)
+    {
+        if (result?.labels == null)
+            return;
+
+        var labels = new HashSet<string>(result.labels);
+        switch (role)
+        {
+            case NpcRole.Victim:
+                RecordAction(PlayerActionType.TalkedToVictim, result.transcript);
+                if (labels.Contains("empathy") || labels.Contains("listening") || labels.Contains("accompany"))
+                    RecordAction(PlayerActionType.SupportedVictim, result.transcript);
+                break;
+            case NpcRole.Bully:
+                if (labels.Contains("calm") && !labels.Contains("unsafe"))
+                    RecordAction(PlayerActionType.CoachingCompassion, result.transcript);
+                if (labels.Contains("unsafe"))
+                    RecordAction(PlayerActionType.UnsafeConfront, result.transcript);
+                break;
+            case NpcRole.Friend:
+                if (labels.Contains("invite_adult"))
+                    RecordAction(PlayerActionType.AskedFriend, result.transcript);
+                break;
+        }
+
+        if (role != NpcRole.Teacher)
+            Debug.Log($"[학생 대화] {dialogueManager.NameOf(role)} | 라벨: {string.Join(", ", result.labels)}");
+    }
+
+    // 실제 대응이 성립한 시점에 기록
     public void RecordAction(PlayerActionType type, string detail = "")
     {
         _completedActions.Add(type);
@@ -63,13 +109,33 @@ public class ActionRecordManager : MonoBehaviour
     }
 
     // 기획 초안 기준 엔딩 A, B, C 판정
-    public string EvaluateEndingCode()
-    {
-        bool toldAdult = HasDone(PlayerActionType.ReportedToTeacher) || HasDone(PlayerActionType.Called117);
-        bool caredVictim = HasDone(PlayerActionType.TalkedToVictim);
+    public bool RequestedAdultHelp =>
+        HasDone(PlayerActionType.ReportedToTeacher) || HasDone(PlayerActionType.Called117);
 
-        if (toldAdult && caredVictim) return "A"; // 상황 개선
-        if (toldAdult && !caredVictim) return "B"; // 보호·조사 진행 중
-        return "C"; // 학교폭력 지속
+    public string EvaluateEndingCode(int victimTrust)
+    {
+        if (!RequestedAdultHelp)
+            return "C";
+
+        return victimTrust >= 70 ? "A" : "B";
+    }
+
+    public string BuildResultFeedback()
+    {
+        var feedback = new List<string>();
+        if (HasDone(PlayerActionType.BottleGiven) || HasDone(PlayerActionType.SupportedVictim)
+            || HasDone(PlayerActionType.VictimAskedHelp))
+            feedback.Add("피해 학생의 곁을 지켰어요 (Accompanying Others).");
+        if (RequestedAdultHelp)
+            feedback.Add("어른에게 도움을 요청했어요 (Turning it Over).");
+        else
+            feedback.Add("다시 마주한다면 누구에게 도움을 요청할 수 있을까요?");
+        if (HasDone(PlayerActionType.CoachingCompassion))
+            feedback.Add("가해 학생에게 차분히 말했어요 (Coaching Compassion).");
+        if (HasDone(PlayerActionType.UnsafeConfront))
+            feedback.Add("직접 맞서는 건 위험할 수 있어요.");
+
+        feedback.Add("학교폭력 신고·상담: 117 (24시간), 문자 #0117, 담임·상담 선생님");
+        return string.Join("\n", feedback);
     }
 }

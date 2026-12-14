@@ -10,6 +10,7 @@ public class NpcInteractionController : MonoBehaviour
     [SerializeField] private OVRInput.Button interactButton = OVRInput.Button.One; // 오른손 A 버튼
 
     private IDialogueService _dialogueService;
+    private ScenarioCompletionController _scenario;
     private bool _isPlayerInRange = false;
 
     private void Awake()
@@ -20,6 +21,7 @@ public class NpcInteractionController : MonoBehaviour
 
     private void Start()
     {
+        _scenario = FindFirstObjectByType<ScenarioCompletionController>();
         // 씬에서 IDialogueService를 구현한 매니저(팀원 B 스크립트) 탐색
         foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
         {
@@ -33,7 +35,7 @@ public class NpcInteractionController : MonoBehaviour
 
     private void Update()
     {
-        if (!_isPlayerInRange) return;
+        if (!_isPlayerInRange || (_scenario != null && _scenario.IsEndConfirmationOpen)) return;
 
         if (OVRInput.GetDown(interactButton))
         {
@@ -89,10 +91,8 @@ public class NpcInteractionController : MonoBehaviour
             _dialogueService.StartNpcDialogue(
                 npcRole,
                 testDialogues,
-                onChoiceSelected: (idx) => RecordActionByRole($"선택지 {idx}번 선택"),
                 onDialogueFinished: () =>
                 {
-                    RecordActionByRole("대화 종료");
                     if (_isPlayerInRange && talkPromptUI != null) talkPromptUI.SetActive(true);
                 }
             );

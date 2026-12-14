@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/SchoolBuilding_A_16week.unity
+    guid: 26a0861914f4e0f4eb128e867bbad4c5
+  - enabled: 1
     path: Assets/Scenes/SchoolBuilding_A.unity
     guid: 9a1e452b347804d13b30c0a99b854cfb
   - enabled: 1

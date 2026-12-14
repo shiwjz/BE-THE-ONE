@@ -15,6 +15,7 @@ public class MicWavRecorder : MonoBehaviour
 
     [Header("Dialogue Connection")]
     [SerializeField] private GameObject micIconObject;
+    [SerializeField] private Canvas dialogueCanvas;
     public DialogueManager dialogueManager;
 
     private AudioClip _recordingClip;
@@ -41,8 +42,31 @@ public class MicWavRecorder : MonoBehaviour
                 FindFirstObjectByType<DialogueManager>();
         }
 
-        if(micIconObject != null) micIconObject.SetActive(false);
+        if (micIconObject != null)
+        {
+            micIconObject.SetActive(false);
+            AttachMicIndicator();
+        }
         LogAvailableMic();
+    }
+
+    private void AttachMicIndicator()
+    {
+        if (dialogueCanvas == null || !micIconObject.TryGetComponent<RectTransform>(out var rect))
+            return;
+
+        rect.SetParent(dialogueCanvas.transform, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(1f, 1f);
+        rect.anchoredPosition3D = new Vector3(-18f, -12f, 0f);
+        rect.sizeDelta = new Vector2(54f, 54f);
+        rect.localScale = Vector3.one;
+
+        if (micIconObject.TryGetComponent<UnityEngine.UI.Image>(out var image))
+        {
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+        }
     }
 
     private void LogAvailableMic()
@@ -79,6 +103,13 @@ public class MicWavRecorder : MonoBehaviour
             OVRInput.RawButton.LIndexTrigger))
         {
             StopRecording();
+        }
+
+        if (_isRecording && (dialogueManager == null || !dialogueManager.TryGetVoiceRole(out var role)
+            || role != _recordingRole))
+        {
+            CancelRecording();
+            return;
         }
 
         // 최대 녹음 시간 제한
@@ -147,7 +178,7 @@ public class MicWavRecorder : MonoBehaviour
 
         _isRecording = true;
 
-        if(micIconObject != null) micIconObject.SetActive(true);
+        if (micIconObject != null) micIconObject.SetActive(true);
 
         Debug.Log(
             "[MIC] 녹음 시작: " + _recordingRole);
@@ -160,7 +191,7 @@ public class MicWavRecorder : MonoBehaviour
 
         _isRecording = false;
 
-        if (micIconObject != null) micIconObject.SetActive(true);
+        if (micIconObject != null) micIconObject.SetActive(false);
 
         int recordedSamples =
             Microphone.GetPosition(
@@ -250,6 +281,12 @@ public class MicWavRecorder : MonoBehaviour
 
     private void OnDisable()
     {
+        CancelRecording();
+    }
+
+    public void CancelRecording()
+    {
+        if (micIconObject != null) micIconObject.SetActive(false);
         if (_isRecording)
         {
             Microphone.End(_selectedMicDevice);

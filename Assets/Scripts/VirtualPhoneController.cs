@@ -22,11 +22,14 @@ public class VirtualPhoneController : MonoBehaviour
     [SerializeField] private TMP_Text callStatusOrSubtitleText;
     [TextArea][SerializeField] private string guideSubtitle = "학교폭력 신고센터 117입니다. 도움이 필요하면 언제든 말씀해 주세요.";
 
-    private IDialogueService _dialogueService;
+    private DialogueManager _dialogueService;
+    private ScenarioCompletionController _scenario;
     private string _currentInput = "";
     private bool _isPhoneOpen = false;
     private bool _isCalling = false;
     private bool _hasRecorded117 = false;
+
+    public bool IsCalling => _isCalling;
 
     private enum ScreenState
     {
@@ -37,14 +40,8 @@ public class VirtualPhoneController : MonoBehaviour
 
     private void Start()
     {
-        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
-        {
-            if (mb is IDialogueService service)
-            {
-                _dialogueService = service;
-                break;
-            }
-        }
+        _dialogueService = FindFirstObjectByType<DialogueManager>();
+        _scenario = FindFirstObjectByType<ScenarioCompletionController>();
 
         phoneRootCanvas.SetActive(false);
         ResetToHome();
@@ -52,6 +49,10 @@ public class VirtualPhoneController : MonoBehaviour
 
     private void Update()
     {
+        if ((_dialogueService != null && _dialogueService.ScenarioEnded)
+            || (_scenario != null && _scenario.IsEndConfirmationOpen))
+            return;
+
         // 대화 중일 때는 휴대폰 토글 차단
         if (_dialogueService != null && _dialogueService.IsDialogueActive)
         {
@@ -60,7 +61,7 @@ public class VirtualPhoneController : MonoBehaviour
         }
 
         // 오른손 B 버튼 (OVRInput.RawButton.B)으로 왼손 휴대폰 토글
-        if (OVRInput.GetDown(OVRInput.RawButton.X))
+        if (OVRInput.GetDown(OVRInput.RawButton.B))
         {
             if (_isPhoneOpen) ClosePhone();
             else OpenPhone();
@@ -173,16 +174,15 @@ public class VirtualPhoneController : MonoBehaviour
             audioSource.PlayOneShot(guideVoiceClip);
         }
 
+        float waitDuration = (guideVoiceClip != null) ? guideVoiceClip.length : 4.0f;
+        yield return new WaitForSeconds(waitDuration);
+
         if (!_hasRecorded117)
         {
             _hasRecorded117 = true;
             ActionRecordManager.Instance?.RecordAction(PlayerActionType.Called117, "117 전화 상담 연결 완료");
             Debug.Log("[행동 기록] Called117 완료");
         }
-
-        // 안내 음성 길이만큼 대기 후 종료 (클립이 없으면 기본 4초)
-        float waitDuration = (guideVoiceClip != null) ? guideVoiceClip.length : 4.0f;
-        yield return new WaitForSeconds(waitDuration);
 
         _isCalling = false;
         ClosePhone();
