@@ -17337,6 +17337,22 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3348591891176095275, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
+      propertyPath: m_text
+      value: Calling...
+      objectReference: {fileID: 0}
+    - target: {fileID: 3348591891176095275, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: e349c8793294dd84ca8c296c2b859e6d, type: 2}
+    - target: {fileID: 3348591891176095275, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -2914559455024092942, guid: e349c8793294dd84ca8c296c2b859e6d, type: 2}
+    - target: {fileID: 3348591891176095275, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3502953493033963984, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
       propertyPath: m_Name
       value: LefthandPhone
@@ -50988,9 +51004,9 @@ MonoBehaviour:
   endingCutscene: {fileID: 135097532}
   timeoutBell: {fileID: 8300000, guid: 46d332f49742b484ebf61a974ae5adc9, type: 3}
   resultCanvas: {fileID: 8700000000000006402}
-  resultTitle: {fileID: 8700000000000006403}
-  resultPlayTime: {fileID: 8700000000000006404}
-  resultText: {fileID: 8700000000000006405}
+  resultTitle: {fileID: 0}
+  resultPlayTime: {fileID: 0}
+  resultText: {fileID: 0}
   viewer: {fileID: 1007649870}
   endConfirmationCanvas: {fileID: 8700000000000006303}
 --- !u!1001 &8700000000000006301
@@ -51039,21 +51055,6 @@ PrefabInstance:
 --- !u!223 &8700000000000006402 stripped
 Canvas:
   m_CorrespondingSourceObject: {fileID: 6489434014264020323, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
-  m_PrefabInstance: {fileID: 8700000000000006401}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8700000000000006403 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7955572207339385288, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
-  m_PrefabInstance: {fileID: 8700000000000006401}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8700000000000006404 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3324947245745902722, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
-  m_PrefabInstance: {fileID: 8700000000000006401}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8700000000000006405 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6254074377772015287, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
   m_PrefabInstance: {fileID: 8700000000000006401}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
