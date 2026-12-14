@@ -108,7 +108,6 @@ public class ActionRecordManager : MonoBehaviour
                $"가해학생에게 직접 말함: {HasDone(PlayerActionType.IntervenedBully)}";
     }
 
-    // 기획 초안 기준 엔딩 A, B, C 판정
     public bool RequestedAdultHelp =>
         HasDone(PlayerActionType.ReportedToTeacher) || HasDone(PlayerActionType.Called117);
 
