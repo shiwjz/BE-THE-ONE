@@ -18,7 +18,8 @@ public partial class DialogueManager
         };
     }
 
-    private void StartFallbackChoices(NpcRole role)
+    private void StartFallbackChoices(
+        NpcRole role, bool needsDetails = false)
     {
         fallbackMode = true;
 
@@ -128,7 +129,9 @@ public partial class DialogueManager
                 {
                     FallbackLine(
                         "선생님",
-                        "무슨 일이 있었는지 알려줄래?",
+                        needsDetails
+                            ? "누가 어떤 행동을 했는지 알려줄래?"
+                            : "무슨 일이 있었는지 알려줄래?",
                         new[]
                         {
                             "가해 학생이 교실에서 피해 학생을 놀렸어요.",
@@ -199,14 +202,12 @@ public partial class DialogueManager
             if (result.reportWho && result.reportWhat)
             {
                 fallbackMode = false;
+                dialogueUI.ShowStatus("");
                 CheckTeacherReport(result);
             }
             else
             {
-                StartFallbackChoices(currentRole);
-                dialogueUI.ShowNpcLine(
-                    "선생님",
-                    "누가 어떤 행동을 했는지 알려줄래?");
+                StartFallbackChoices(currentRole, true);
             }
         }
         else

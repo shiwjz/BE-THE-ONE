@@ -124,8 +124,8 @@ public partial class DialogueManager
 
         dialogueUI.ShowStatus("생각하는 중...");
 
-        if (text != null)
-            dialogueUI.ShowPlayerLine(text);
+        // Clear the previous transcript while waiting for new audio.
+        dialogueUI.ShowPlayerLine(text ?? "");
 
         NpcTurnResult result = null;
         string prompt = BuildSystemPrompt(role);
@@ -148,12 +148,24 @@ public partial class DialogueManager
             yield break;
         }
 
+        // A valid API response leaves choice-based fallback mode.
+        fallbackMode = false;
+
         if (string.IsNullOrWhiteSpace(result.transcript))
         {
-            dialogueUI.ShowNpcLine(
-                NameOf(role),
-                "잘 못 들었어. 다시 말해줄래?");
+            // Keep the displayed dialogue and the underlying line in sync.
+            lines = new DialogueLineData[]
+            {
+                new DialogueLineData
+                {
+                    speakerName = NameOf(role),
+                    text = "잘 못 들었어. 다시 말해줄래?"
+                }
+            };
 
+            lineIndex = 0;
+            ShowLine();
+            dialogueUI.ShowPlayerLine("");
             yield break;
         }
 
