@@ -13,6 +13,8 @@ public class ClassroomReactions : MonoBehaviour
     public Animator laughingFriend;
     public Transform laughingFriendRoot;
     public Transform observingFriendRoot;
+    public ObserverTremble observerTremble;
+
 
     [Header("Look Targets")]
     public Transform bullyRoot;
@@ -128,6 +130,10 @@ public class ClassroomReactions : MonoBehaviour
                 }
 
                 SurpriseObserver(1.8f);
+
+                if (observerTremble != null)
+                    observerTremble.StartTremble(1.8f, 0.5f);
+
                 break;
 
             case "Laugh":
@@ -246,10 +252,13 @@ public class ClassroomReactions : MonoBehaviour
 
     // 다른 친구가 놀라는 반응
     IEnumerator KickReaction()
-    {
-        yield return new WaitForSeconds(0.7f);
-        SurpriseObserver(2.2f);
-    }
+{
+    yield return new WaitForSeconds(0.7f);
+    SurpriseObserver(2.2f);
+
+    if (observerTremble != null)
+        observerTremble.StartTremble(2.2f, 1f);
+}
 
     void SurpriseObserver(float duration)
     {
