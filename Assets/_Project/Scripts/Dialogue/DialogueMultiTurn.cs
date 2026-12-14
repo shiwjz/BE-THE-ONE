@@ -142,39 +142,31 @@ public partial class DialogueManager
 
         if (result == null)
         {
-            if (voiceOnlyDialogue)
-            {
-                Debug.LogWarning("[Gemini] 음성 대화 요청 실패");
-                dialogueUI.ShowStatus("연결이 불안정해요. 다시 말해 주세요.");
-            }
-            else
-            {
-                Debug.LogWarning("[Gemini] Fallback");
-                StartFallbackChoices(role);
-            }
+            Debug.LogWarning("[Gemini] 대화 응답 없음");
+            StartFallbackChoices(role);
             yield break;
         }
 
-        // A valid API response leaves choice-based fallback mode.
-        fallbackMode = false;
-
         if (string.IsNullOrWhiteSpace(result.transcript))
         {
-            // Keep the displayed dialogue and the underlying line in sync.
-            lines = new DialogueLineData[]
+            if (wav != null)
             {
-                new DialogueLineData
-                {
-                    speakerName = NameOf(role),
-                    text = "잘 못 들었어. 다시 말해줄래?"
-                }
-            };
+                StartFallbackChoices(role, status: "음성을 알아듣지 못했어요.");
+                yield break;
+            }
 
+            lines = new[] { new DialogueLineData
+            {
+                speakerName = NameOf(role),
+                text = "잘 못 들었어. 다시 말해줄래?"
+            } };
             lineIndex = 0;
             ShowLine();
             dialogueUI.ShowPlayerLine("");
             yield break;
         }
+
+        fallbackMode = false;
 
         var actions = ActionRecordManager.Instance;
         if (voiceOnlyDialogue && role == NpcRole.Victim && debugStage >= 3 && victimAskedForHelp

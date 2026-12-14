@@ -81,6 +81,12 @@ public void SendRecordedAudio(NpcRole role, byte[] wav)
 }
 
 
+    public void UseChoicesAfterRecordingFailure(NpcRole role, string reason)
+    {
+        if (TryGetVoiceRole(out var activeRole) && role == activeRole)
+            StartFallbackChoices(role, status: reason);
+    }
+
     void Awake()
     {
         dialogueSpeech = GetComponent<NPCSpeech>();
@@ -112,7 +118,8 @@ public void SendRecordedAudio(NpcRole role, byte[] wav)
         NPCSpeech npcSpeech = SpeechOf(role);
 
 dialogueUI.SetTarget(
-    npcSpeech != null ? npcSpeech.transform : null
+    npcSpeech != null ? npcSpeech.transform : null,
+    voiceOnlyDialogue && role == NpcRole.Bully
 );
 
 
@@ -301,7 +308,7 @@ dialogueUI.SetTarget(
     void Update()
     {
         if (scenarioEnded) return;
-        if (!voiceOnlyDialogue && active && OVRInput.GetDown(OVRInput.Button.Two))
+        if ((!voiceOnlyDialogue || fallbackMode) && active && OVRInput.GetDown(OVRInput.Button.Two))
             ChangeChoice();
 
         if (bottleThanksPending && !waiting && (!active || currentRole == NpcRole.Victim))

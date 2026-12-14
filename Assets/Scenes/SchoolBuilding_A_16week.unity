@@ -16806,7 +16806,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.4
+  m_Radius: 0.9925939
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &734087476
 GameObject:
@@ -17173,10 +17173,6 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 1007649871}
-    - target: {fileID: 7544246418580580126, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 363905859298141461, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -17425,6 +17421,10 @@ PrefabInstance:
       propertyPath: targetCamera
       value: 
       objectReference: {fileID: 1007649870}
+    - target: {fileID: 7544246418580580126, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7764647889778812811, guid: c1ce3ba6cafd91d4b83425dc33c05437, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -33613,11 +33613,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53d431abdbc24574cb5e20e7f51e9c2f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
-  voiceOnlyDialogue: 1
   victimSpeech: {fileID: 5762327346678111700}
   bullySpeech: {fileID: 8231048063832678365}
   friendSpeech: {fileID: 2560514219651775347}
   teacherSpeech: {fileID: 5319774227380067242}
+  voiceOnlyDialogue: 1
   debugStage: 1
   testRole: 0
   testText: "\uC544\uAE4C \uB9CE\uC774 \uB180\uB790\uC9C0?"
@@ -41130,6 +41130,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: GlobalCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 1014280091763419331, guid: a3cbeab4b5800894b8a52d9c1e8c4c74, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6284669009156572992, guid: a3cbeab4b5800894b8a52d9c1e8c4c74, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -44041,6 +44045,10 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 3324947245745902722, guid: 44a50d556b07cab4abec325ab23725ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3324947245745902722, guid: 44a50d556b07cab4abec325ab23725ef, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -44144,10 +44152,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3324947245745902722, guid: 44a50d556b07cab4abec325ab23725ef, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -44164,7 +44168,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1867652360}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
@@ -50976,18 +50980,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 32149c26f1d94ce3960355f34217bc22, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioCompletionController
   startMenu: {fileID: 1657920241}
   dialogueManager: {fileID: 1425401923}
   victimTrust: {fileID: 1755356617}
   endingCutscene: {fileID: 135097532}
   timeoutBell: {fileID: 8300000, guid: 46d332f49742b484ebf61a974ae5adc9, type: 3}
-  resultUI: {fileID: 1425401921}
-  resultCanvas: {fileID: 1867652361}
-  resultText: {fileID: 1867652365}
-  endConfirmationCanvas: {fileID: 8700000000000006303}
+  resultCanvas: {fileID: 8700000000000006402}
+  resultTitle: {fileID: 8700000000000006403}
+  resultPlayTime: {fileID: 8700000000000006404}
+  resultText: {fileID: 8700000000000006405}
   viewer: {fileID: 1007649870}
+  endConfirmationCanvas: {fileID: 8700000000000006303}
 --- !u!1001 &8700000000000006301
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -51000,26 +51005,63 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6489434014264020323, guid: ad509ce49c2244aa8648744688b0798f, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ad509ce49c2244aa8648744688b0798f, type: 3}
---- !u!224 &8700000000000006302 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 9190366635220702016, guid: ad509ce49c2244aa8648744688b0798f, type: 3}
-  m_PrefabInstance: {fileID: 8700000000000006301}
-  m_PrefabAsset: {fileID: 0}
 --- !u!223 &8700000000000006303 stripped
 Canvas:
   m_CorrespondingSourceObject: {fileID: 6489434014264020323, guid: ad509ce49c2244aa8648744688b0798f, type: 3}
   m_PrefabInstance: {fileID: 8700000000000006301}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8700000000000006401
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4345476949880331268, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
+--- !u!223 &8700000000000006402 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 6489434014264020323, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
+  m_PrefabInstance: {fileID: 8700000000000006401}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8700000000000006403 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7955572207339385288, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
+  m_PrefabInstance: {fileID: 8700000000000006401}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8700000000000006404 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3324947245745902722, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
+  m_PrefabInstance: {fileID: 8700000000000006401}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8700000000000006405 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6254074377772015287, guid: cab84b44aa94472d8ab6c3b4cb480e3c, type: 3}
+  m_PrefabInstance: {fileID: 8700000000000006401}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 8700000000000006302}
+  - {fileID: 8700000000000006401}
+  - {fileID: 8700000000000006301}
   - {fileID: 60300716}
   - {fileID: 1271065012}
   - {fileID: 1500207622}

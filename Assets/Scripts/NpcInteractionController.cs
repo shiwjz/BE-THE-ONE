@@ -12,6 +12,7 @@ public class NpcInteractionController : MonoBehaviour
     private IDialogueService _dialogueService;
     private ScenarioCompletionController _scenario;
     private bool _isPlayerInRange = false;
+    private static int lastInteractionFrame = -1;
 
     private void Awake()
     {
@@ -35,25 +36,56 @@ public class NpcInteractionController : MonoBehaviour
 
     private void Update()
     {
-        if (!_isPlayerInRange || (_scenario != null && _scenario.IsEndConfirmationOpen)) return;
+        if (!_isPlayerInRange || lastInteractionFrame == Time.frameCount
+            || (_scenario != null && _scenario.IsEndConfirmationOpen))
+            return;
 
-        if (OVRInput.GetDown(interactButton))
+        if (!OVRInput.GetDown(interactButton))
+            return;
+
+        if (_dialogueService == null)
         {
-            // 1. 팀원 B의 대사 시스템이 연결된 경우
-            if (_dialogueService != null)
+            lastInteractionFrame = Time.frameCount;
+            Debug.Log($"[단독 테스트] {npcRole} NPC 대화 시스템 호출됨!");
+            RecordActionByRole("단독 테스트 대화 완료");
+        }
+        else if (_dialogueService.IsDialogueActive)
+        {
+            lastInteractionFrame = Time.frameCount;
+            _dialogueService.NextLine();
+        }
+        else if (IsNearestAvailableNpc())
+        {
+            lastInteractionFrame = Time.frameCount;
+            TriggerDialogue();
+        }
+    }
+
+    private bool IsNearestAvailableNpc()
+    {
+        var playerCamera = Camera.main;
+        if (playerCamera == null)
+            return true;
+
+        Vector3 playerPosition = playerCamera.transform.position;
+        NpcInteractionController nearest = this;
+        float nearestDistance = (transform.position - playerPosition).sqrMagnitude;
+
+        foreach (var npc in FindObjectsByType<NpcInteractionController>(FindObjectsSortMode.None))
+        {
+            if (!npc.isActiveAndEnabled || !npc._isPlayerInRange)
+                continue;
+
+            float distance = (npc.transform.position - playerPosition).sqrMagnitude;
+            if (distance < nearestDistance ||
+                (distance == nearestDistance && npc.GetInstanceID() < nearest.GetInstanceID()))
             {
-                if (!_dialogueService.IsDialogueActive)
-                    TriggerDialogue();
-                else
-                    _dialogueService.NextLine();
-            }
-            // 2. 아직 팀원 B 스크립트가 없는 C파트 단독 테스트 상태인 경우
-            else
-            {
-                Debug.Log($"[단독 테스트] {npcRole} NPC 대화 시스템 호출됨!");
-                RecordActionByRole("단독 테스트 대화 완료");
+                nearest = npc;
+                nearestDistance = distance;
             }
         }
+
+        return nearest == this;
     }
 
     private void OnTriggerEnter(Collider other)

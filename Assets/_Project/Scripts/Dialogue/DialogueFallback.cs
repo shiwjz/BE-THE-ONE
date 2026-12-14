@@ -4,6 +4,7 @@ using UnityEngine;
 public partial class DialogueManager
 {
     private bool fallbackMode;
+    private const int TeacherLeaveChoice = 2;
 
     private DialogueLineData FallbackLine(
         string name, string text,
@@ -11,7 +12,7 @@ public partial class DialogueManager
     {
         return new DialogueLineData
         {
-            speakerName = name,
+            speakerName = voiceOnlyDialogue ? NameOf(currentRole) : name,
             text = text,
             choices = choices,
             choiceLabels = labels
@@ -19,7 +20,8 @@ public partial class DialogueManager
     }
 
     private void StartFallbackChoices(
-        NpcRole role, bool needsDetails = false)
+        NpcRole role, bool needsDetails = false,
+        string status = "음성 대화를 진행할 수 없어요.")
     {
         fallbackMode = true;
 
@@ -135,10 +137,12 @@ public partial class DialogueManager
                         new[]
                         {
                             "가해 학생이 교실에서 피해 학생을 놀렸어요.",
-                            "친구가 힘들어하고 있어요."
+                            "친구가 힘들어하고 있어요.",
+                            "나중에 다시 말씀드릴게요."
                         },
                         new[]
                         {
+                            "",
                             "",
                             ""
                         })
@@ -151,8 +155,7 @@ public partial class DialogueManager
 
         ShowLine();
 
-        dialogueUI.ShowStatus(
-            "연결이 불안정해서 선택지로 대화해요.");
+        dialogueUI.ShowStatus(status);
     }
 
     private bool HandleFallbackChoice(
@@ -168,6 +171,12 @@ public partial class DialogueManager
             choiceIndex >= line.choiceLabels.Length)
             return false;
 
+        if (currentRole == NpcRole.Teacher && choiceIndex == TeacherLeaveChoice)
+        {
+            EndDialogue();
+            return true;
+        }
+
         string[] labels =
             line.choiceLabels[choiceIndex].Split(
                 new[] { ',' },
@@ -177,7 +186,7 @@ public partial class DialogueManager
         {
             transcript = line.choices[choiceIndex],
             labels = labels,
-            reply = line.text,
+            reply = GetFallbackReply(line, labels),
             emotion = currentRole == NpcRole.Bully
                 ? "angry" : "calm",
             reportWho = currentRole == NpcRole.Teacher
@@ -194,6 +203,14 @@ public partial class DialogueManager
             " | 라벨: " + string.Join(",", labels));
 
         dialogueUI.ShowPlayerLine(result.transcript);
+
+        if (voiceOnlyDialogue && currentRole == NpcRole.Victim && debugStage >= 3
+            && Array.IndexOf(labels, "promise_help") >= 0
+            && ActionRecordManager.Instance is { } actions
+            && !actions.HasDone(PlayerActionType.VictimAskedHelp))
+        {
+            actions.RecordAction(PlayerActionType.VictimAskedHelp, result.transcript);
+        }
 
         OnTurnResult?.Invoke(currentRole, result);
 
@@ -212,9 +229,37 @@ public partial class DialogueManager
         }
         else
         {
-            StartFallbackChoices(currentRole);
+            fallbackMode = false;
+            lines = new[]
+            {
+                new DialogueLineData
+                {
+                    speakerName = line.speakerName,
+                    text = result.reply
+                }
+            };
+            lineIndex = 0;
+            ShowLine();
+            dialogueUI.ShowStatus("A: 대화 닫기");
         }
 
         return true;
+    }
+
+    private string GetFallbackReply(DialogueLineData line, string[] labels)
+    {
+        bool asksAdult = Array.IndexOf(labels, "invite_adult") >= 0;
+        return currentRole switch
+        {
+            NpcRole.Victim when asksAdult => "응… 네가 먼저 말해주면 좋겠어.",
+            NpcRole.Victim when Array.IndexOf(labels, "promise_help") >= 0 => "고마워. 선생님께 말씀드려 줄 수 있어?",
+            NpcRole.Victim when debugStage >= 2 => "네가 옆에 있어 주니까 조금 안심돼.",
+            NpcRole.Victim => "고마워… 지금은 조금만 혼자 있고 싶어.",
+            NpcRole.Bully when asksAdult => "선생님한테까지 말한다고? 그냥 장난이었어.",
+            NpcRole.Bully => "됐어. 그냥 장난이었다니까.",
+            NpcRole.Friend when asksAdult => "직접 나서긴 무섭지만, 내가 봤다고는 말해줄 수 있어.",
+            NpcRole.Friend => "응, 나도 다음엔 내가 표적이 될까 봐 무서워.",
+            _ => line.text
+        };
     }
 }

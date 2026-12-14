@@ -142,13 +142,14 @@ public class MicWavRecorder : MonoBehaviour
         {
             Permission.RequestUserPermission(
                 Permission.Microphone);
+            dialogueManager.UseChoicesAfterRecordingFailure(_recordingRole, "마이크 권한이 필요해요.");
             return;
         }
 #endif
 
         if (Microphone.devices.Length == 0)
         {
-            Debug.LogWarning("마이크가 연결되지 않았습니다.");
+            dialogueManager.UseChoicesAfterRecordingFailure(_recordingRole, "마이크가 연결되지 않았어요.");
             return;
         }
 
@@ -169,7 +170,7 @@ public class MicWavRecorder : MonoBehaviour
 
         if (_recordingClip == null)
         {
-            Debug.LogWarning("녹음 시작 실패");
+            dialogueManager.UseChoicesAfterRecordingFailure(_recordingRole, "녹음을 시작하지 못했어요.");
             return;
         }
 
@@ -202,7 +203,7 @@ public class MicWavRecorder : MonoBehaviour
         if (_recordingClip == null ||
             recordedSamples <= 0)
         {
-            Debug.LogWarning("녹음된 음성이 없습니다.");
+            dialogueManager?.UseChoicesAfterRecordingFailure(_recordingRole, "녹음된 음성이 없어요.");
             return;
         }
 
@@ -220,7 +221,7 @@ public class MicWavRecorder : MonoBehaviour
 
         if (!_recordingClip.GetData(samples, 0))
         {
-            Debug.LogWarning("음성 데이터 읽기 실패");
+            dialogueManager?.UseChoicesAfterRecordingFailure(_recordingRole, "녹음한 음성을 읽지 못했어요.");
             return;
         }
 

@@ -9,8 +9,9 @@ public class ScenarioCompletionController : MonoBehaviour
     [SerializeField] private EndingCutsceneController endingCutscene;
     [SerializeField] private AudioClip timeoutBell;
 
-    [SerializeField] private VRDialogueUI resultUI;
     [SerializeField] private Canvas resultCanvas;
+    [SerializeField] private TMP_Text resultTitle;
+    [SerializeField] private TMP_Text resultPlayTime;
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private Transform viewer;
     [SerializeField] private Canvas endConfirmationCanvas;
@@ -130,13 +131,12 @@ public class ScenarioCompletionController : MonoBehaviour
 
     private void ShowResult(string title, string feedback)
     {
-        resultUI.SetTarget(null);
-        resultUI.ShowNpcLine(title, feedback);
-        resultText.enableAutoSizing = true;
-        resultText.fontSizeMin = 18f;
-        resultText.rectTransform.sizeDelta += new Vector2(0f, 170f);
+        resultTitle.text = title;
+        resultPlayTime.text = "플레이 시간 " + startMenu.GetPlayTime();
+        resultText.text = feedback;
         showingResult = true;
         PositionCanvas(resultCanvas);
+        resultCanvas.gameObject.SetActive(true);
     }
 
     private void LateUpdate()

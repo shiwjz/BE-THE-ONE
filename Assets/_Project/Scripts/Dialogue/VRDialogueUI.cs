@@ -19,6 +19,7 @@ public class VRDialogueUI : MonoBehaviour
     public float heightOffset = 1.3f;
 
     private Transform currentNpc;
+    private bool showInFrontOfViewer;
 
 
     public void ShowNpcLine(string name, string text)
@@ -154,8 +155,11 @@ public class VRDialogueUI : MonoBehaviour
                 }
             }
 
-            prefabGuideText.text =
-                "A: 확인 / B: 선택 변경";
+            if (prefabGuideText != null)
+            {
+                prefabGuideText.enabled = choices != null && choices.Length > 0;
+                prefabGuideText.text = "B: 선택지 이동 / A: 확정";
+            }
 
             return;
         }
@@ -231,9 +235,10 @@ public class VRDialogueUI : MonoBehaviour
             Destroy(canvas.gameObject);
     }
 
-    public void SetTarget(Transform npc)
+    public void SetTarget(Transform npc, bool inFrontOfViewer = false)
 {
     currentNpc = npc;
+    showInFrontOfViewer = inFrontOfViewer;
     UpdateNpcCanvasPosition();
 }
 
@@ -244,6 +249,16 @@ private void UpdateNpcCanvasPosition()
 
     Transform uiTransform = prefabCanvas.transform;
 
+    Transform cameraTransform = viewer != null ? viewer : Camera.main?.transform;
+
+    if (showInFrontOfViewer && cameraTransform != null)
+    {
+        uiTransform.SetPositionAndRotation(
+            cameraTransform.position + cameraTransform.forward * 1.5f,
+            cameraTransform.rotation);
+        return;
+    }
+
     Vector3 right = currentNpc.right;
     right.y = 0f;
     right.Normalize();
@@ -253,11 +268,6 @@ private void UpdateNpcCanvasPosition()
         currentNpc.position
         + right * sideOffset
         + Vector3.up * heightOffset;
-
-    Transform cameraTransform = viewer;
-
-    if (cameraTransform == null && Camera.main != null)
-        cameraTransform = Camera.main.transform;
 
     if (cameraTransform == null)
         return;
