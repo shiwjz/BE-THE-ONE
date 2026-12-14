@@ -14,6 +14,7 @@ public class MicWavRecorder : MonoBehaviour
     [SerializeField] private string FileName = "recorded_audio.wav";
 
     [Header("Dialogue Connection")]
+    [SerializeField] private GameObject micIconObject;
     public DialogueManager dialogueManager;
 
     private AudioClip _recordingClip;
@@ -40,6 +41,7 @@ public class MicWavRecorder : MonoBehaviour
                 FindFirstObjectByType<DialogueManager>();
         }
 
+        if(micIconObject != null) micIconObject.SetActive(false);
         LogAvailableMic();
     }
 
@@ -145,6 +147,8 @@ public class MicWavRecorder : MonoBehaviour
 
         _isRecording = true;
 
+        if(micIconObject != null) micIconObject.SetActive(true);
+
         Debug.Log(
             "[MIC] 녹음 시작: " + _recordingRole);
     }
@@ -155,6 +159,8 @@ public class MicWavRecorder : MonoBehaviour
             return;
 
         _isRecording = false;
+
+        if (micIconObject != null) micIconObject.SetActive(true);
 
         int recordedSamples =
             Microphone.GetPosition(

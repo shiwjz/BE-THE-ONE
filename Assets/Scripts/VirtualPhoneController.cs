@@ -60,7 +60,7 @@ public class VirtualPhoneController : MonoBehaviour
         }
 
         // 오른손 B 버튼 (OVRInput.RawButton.B)으로 왼손 휴대폰 토글
-        if (OVRInput.GetDown(OVRInput.RawButton.B))
+        if (OVRInput.GetDown(OVRInput.RawButton.X))
         {
             if (_isPhoneOpen) ClosePhone();
             else OpenPhone();
