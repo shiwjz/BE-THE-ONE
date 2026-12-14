@@ -126,105 +126,119 @@ public partial class GeminiAPI
             }
         };
 
-        using (var req = new UnityWebRequest(URL, "POST"))
+        const int maxRetries = 2;
+        for (int attempt = 0; attempt <= maxRetries; attempt++)
         {
-            req.uploadHandler = new UploadHandlerRaw(
-                Encoding.UTF8.GetBytes(
-                    body.ToString(Formatting.None)));
-
-            req.downloadHandler = new DownloadHandlerBuffer();
-
-            req.SetRequestHeader(
-                "Content-Type", "application/json");
-            req.SetRequestHeader("x-goog-api-key", key);
-            req.timeout = 15;
-
-            float start = Time.realtimeSinceStartup;
-            yield return req.SendWebRequest();
-
-            Debug.Log(
-                $"[Gemini] {role}: " +
-                $"{Time.realtimeSinceStartup - start:F1}s " +
-                $"HTTP {req.responseCode}");
-
-            if (req.result != UnityWebRequest.Result.Success)
+            using (var req = new UnityWebRequest(URL, "POST"))
             {
-                Debug.LogError("[Gemini] HTTP: " + req.responseCode);
-                Debug.LogError("[Gemini] Error: " + req.error);
-                Debug.LogError("[Gemini] Response: " + req.downloadHandler.text);
+                req.uploadHandler = new UploadHandlerRaw(
+                    Encoding.UTF8.GetBytes(
+                        body.ToString(Formatting.None)));
 
-                callback(null);
-                yield break;
-            }
-            NpcTurnResult result = null;
+                req.downloadHandler = new DownloadHandlerBuffer();
 
-            try
-            {
-                var response = JObject.Parse(
-                    req.downloadHandler.text);
+                req.SetRequestHeader(
+                    "Content-Type", "application/json");
+                req.SetRequestHeader("x-goog-api-key", key);
+                req.timeout = 15;
 
-                var responseParts = response
-                    ["candidates"]?[0]?["content"]?["parts"];
+                float start = Time.realtimeSinceStartup;
+                yield return req.SendWebRequest();
 
-                var sb = new StringBuilder();
+                Debug.Log(
+                    $"[Gemini] {role}: " +
+                    $"{Time.realtimeSinceStartup - start:F1}s " +
+                    $"HTTP {req.responseCode}");
 
-                if (responseParts != null)
+                if (req.result != UnityWebRequest.Result.Success)
                 {
-                    foreach (var part in responseParts)
+                    if (req.responseCode == 503 && attempt < maxRetries)
                     {
-                        if (part["thought"]?.Value<bool>() != true)
-                            sb.Append((string)part["text"]);
+                        float delay = Mathf.Pow(2f, attempt)
+                            + UnityEngine.Random.Range(0f, 0.25f);
+                        Debug.LogWarning($"[Gemini] HTTP 503 - Retry {attempt + 1}/{maxRetries} in {delay:F1}s");
+                        yield return new WaitForSecondsRealtime(delay);
+                        continue;
                     }
+
+                    Debug.LogError("[Gemini] HTTP: " + req.responseCode);
+                    Debug.LogError("[Gemini] Error: " + req.error);
+                    Debug.LogError("[Gemini] Response: " + req.downloadHandler.text);
+
+                    callback(null);
+                    yield break;
+                }
+                NpcTurnResult result = null;
+
+                try
+                {
+                    var response = JObject.Parse(
+                        req.downloadHandler.text);
+
+                    var responseParts = response
+                        ["candidates"]?[0]?["content"]?["parts"];
+
+                    var sb = new StringBuilder();
+
+                    if (responseParts != null)
+                    {
+                        foreach (var part in responseParts)
+                        {
+                            if (part["thought"]?.Value<bool>() != true)
+                                sb.Append((string)part["text"]);
+                        }
+                    }
+
+                    result = JsonConvert
+                        .DeserializeObject<NpcTurnResult>(
+                            sb.ToString());
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(
+                        "[Gemini] JSON parse failed: " + e.Message);
                 }
 
-                result = JsonConvert
-                    .DeserializeObject<NpcTurnResult>(
-                        sb.ToString());
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(
-                    "[Gemini] JSON parse failed: " + e.Message);
-            }
+                if (result == null ||
+                    string.IsNullOrWhiteSpace(result.reply))
+                {
+                    callback(null);
+                    yield break;
+                }
 
-            if (result == null ||
-                string.IsNullOrWhiteSpace(result.reply))
-            {
-                callback(null);
+                if (text != null)
+                    result.transcript = text;
+
+                result.labels = result.labels ?? new string[0];
+
+                if (!string.IsNullOrWhiteSpace(result.transcript))
+                {
+                    turns.Add(new JObject
+                    {
+                        ["role"] = "user",
+                        ["parts"] = new JArray(new JObject
+                        {
+                            ["text"] = result.transcript
+                        })
+                    });
+
+                    turns.Add(new JObject
+                    {
+                        ["role"] = "model",
+                        ["parts"] = new JArray(new JObject
+                        {
+                            ["text"] = result.reply
+                        })
+                    });
+
+                    while (turns.Count > MaxTurns * 2)
+                        turns.RemoveRange(0, 2);
+                }
+
+                Debug.Log("[Gemini] JSON SUCCESS");
+                callback(result);
                 yield break;
             }
-
-            if (text != null)
-                result.transcript = text;
-
-            result.labels = result.labels ?? new string[0];
-
-            if (!string.IsNullOrWhiteSpace(result.transcript))
-            {
-                turns.Add(new JObject
-                {
-                    ["role"] = "user",
-                    ["parts"] = new JArray(new JObject
-                    {
-                        ["text"] = result.transcript
-                    })
-                });
-
-                turns.Add(new JObject
-                {
-                    ["role"] = "model",
-                    ["parts"] = new JArray(new JObject
-                    {
-                        ["text"] = result.reply
-                    })
-                });
-
-                while (turns.Count > MaxTurns * 2)
-                    turns.RemoveRange(0, 2);
-            }
-
-            Debug.Log("[Gemini] JSON SUCCESS");
-            callback(result);
         }
     }
 }
