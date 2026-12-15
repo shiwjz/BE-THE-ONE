@@ -32,11 +32,9 @@ public partial class DialogueManager
         StartCoroutine(Turn(role, null, wav));
     }
 
-    private string teacherContext = "";
-
     private void CheckTeacherReport(NpcTurnResult result)
     {
-        if (TeacherState.Phase !=
+        if (teacherReportPending || TeacherState.Phase !=
             TeacherPhase.Counseling)
             return;
 
@@ -48,6 +46,10 @@ public partial class DialogueManager
 
         string reply =
             "알려줘서 정말 고마워. 혼자 해결하려고 하지 않아도 돼. 선생님이 바로 확인할게.";
+        result.reply = reply;
+        teacherReportPending = true;
+        fallbackMode = false;
+        dialogueUI.ShowStatus("");
 
         lines = new DialogueLineData[]
         {
@@ -62,10 +64,7 @@ public partial class DialogueManager
         ShowLine();
         dialogueUI.ShowPlayerLine(result.transcript);
 
-        TeacherState.Phase = TeacherPhase.Done;
-        TeacherState.RaiseReportDone();
-
-        Debug.Log("[Teacher] REPORT SUCCESS");
+        Debug.Log("[Teacher] REPORT READY - 마지막 대사 확인 대기");
     }
 
     private string BuildSystemPrompt(NpcRole role)
@@ -82,9 +81,11 @@ public partial class DialogueManager
             return null;
         }
 
-        return common.text + "\n\n" +
-            persona.text +
-            "\n현재 피해 학생 마음 단계: " + debugStage + "\n행동 기록: " + teacherContext;
+        string prompt = common.text + "\n\n" + persona.text;
+        // 선생님에게 사건이나 행동 기록을 미리 전달하지 않는다.
+        return role == NpcRole.Victim
+            ? prompt + "\n현재 피해 학생 마음 단계: " + debugStage
+            : prompt;
     }
 
     public string NameOf(NpcRole role)
@@ -98,9 +99,33 @@ public partial class DialogueManager
         }
     }
 
+    private VictimTrustManager TrustForLog(NpcRole role)
+    {
+        if (role != NpcRole.Victim) return null;
+        foreach (var trust in FindObjectsByType<VictimTrustManager>(FindObjectsSortMode.None))
+            if (trust.dialogueManager == this) return trust;
+        return null;
+    }
+
+    private void LogTurn(string source, NpcRole role, NpcTurnResult result,
+        VictimTrustManager trust, int? before)
+    {
+        string message = $"[{source}] {NameOf(role)} ({role}) | 나: {result.transcript} | " +
+            $"대답: {result.reply} | 라벨: {string.Join(",", result.labels ?? Array.Empty<string>())} | 감정: {result.emotion}";
+        if (role == NpcRole.Victim)
+            message += trust != null && before.HasValue
+                ? $" | 신뢰도: {before.Value} → {trust.TrustScore} (변화 {trust.TrustScore - before.Value:+0;-0;0}) | 단계: {trust.CurrentStage}"
+                : " | 신뢰도 연결 미확인";
+        if (role == NpcRole.Teacher)
+            message += $" | 신고: who={result.reportWho}, what={result.reportWhat}, where={result.reportWhere}";
+        Debug.Log(message);
+    }
+
     private IEnumerator Turn(
         NpcRole role, string text, byte[] wav)
     {
+        if (scenarioEnded || teacherReportPending || validationRunning)
+            yield break;
         if (role == NpcRole.Teacher &&
             TeacherState.Phase != TeacherPhase.Counseling)
             yield break;
@@ -120,6 +145,8 @@ public partial class DialogueManager
             });
         }
 
+        if (!active || currentRole != role) yield break;
+        int session = dialogueSession;
         waiting = true;
 
         dialogueUI.ShowStatus("생각하는 중...");
@@ -136,6 +163,9 @@ public partial class DialogueManager
                 role, prompt, text, wav,
                 r => result = r);
         }
+
+        if (!active || scenarioEnded || currentRole != role || session != dialogueSession)
+            yield break;
 
         waiting = false;
         dialogueUI.ShowStatus("");
@@ -168,6 +198,8 @@ public partial class DialogueManager
 
         fallbackMode = false;
 
+        var trust = TrustForLog(role);
+        int? beforeTrust = trust != null ? (int?)trust.TrustScore : null;
         var actions = ActionRecordManager.Instance;
         if (voiceOnlyDialogue && role == NpcRole.Victim && debugStage >= 3 && victimAskedForHelp
             && Array.IndexOf(result.labels ?? Array.Empty<string>(), "promise_help") >= 0
@@ -189,32 +221,28 @@ public partial class DialogueManager
             victimAskedForHelp = false;
         }
 
-        lines = new DialogueLineData[]
+        if (role == NpcRole.Teacher && result.reportWho && result.reportWhat)
         {
-            new DialogueLineData
+            CheckTeacherReport(result);
+        }
+        else
+        {
+            lines = new[] { new DialogueLineData
             {
                 speakerName = NameOf(role),
                 text = result.reply
-            }
-        };
-
-        lineIndex = 0;
-        ShowLine();
-
-        dialogueUI.ShowPlayerLine(result.transcript);
-
-        Debug.Log(
-            $"[Turn] {role} | " +
-            $"나: {result.transcript} | " +
-            $"대답: {result.reply} | " +
-            $"라벨: {string.Join(",", result.labels)} | " +
-            $"감정: {result.emotion}");
+            } };
+            lineIndex = 0;
+            ShowLine();
+            dialogueUI.ShowPlayerLine(result.transcript);
+            if (role == NpcRole.Teacher)
+                CheckTeacherReport(result);
+        }
 
         if (!voiceOnlyDialogue)
             OnTurnResult?.Invoke(role, result);
 
-        if (role == NpcRole.Teacher)
-            CheckTeacherReport(result);
+        LogTurn("Turn", role, result, trust, beforeTrust);
     }
 }
 

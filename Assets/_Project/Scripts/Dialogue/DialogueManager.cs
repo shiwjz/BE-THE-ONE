@@ -43,6 +43,9 @@ public partial class DialogueManager : MonoBehaviour, IDialogueService, IVoiceDi
     [SerializeField] private bool voiceOnlyDialogue;
     private bool scenarioEnded;
     private bool bottleThanksPending;
+    private bool bottleThanksShown;
+    private bool teacherReportPending;
+    private int dialogueSession;
     private bool victimAskedForHelp;
     public bool ScenarioEnded => scenarioEnded;
     private int lastInputFrame = -1;
@@ -58,7 +61,7 @@ public bool TryGetVoiceRole(out NpcRole role)
 {
     role = currentRole;
 
-    if (!active || waiting)
+    if (!active || waiting || teacherReportPending || scenarioEnded)
         return false;
 
     if (currentRole == NpcRole.Teacher &&
@@ -76,6 +79,12 @@ public void SendRecordedAudio(NpcRole role, byte[] wav)
 
     if (role != activeRole)
         return;
+
+    if (wav == null || wav.Length == 0)
+    {
+        StartFallbackChoices(role, status: "음성 입력을 받지 못했어요.");
+        return;
+    }
 
     SendPlayerAudio(role, wav);
 }
@@ -111,8 +120,11 @@ public void SendRecordedAudio(NpcRole role, byte[] wav)
         Action<int> onChoiceSelected = null,
         Action onDialogueFinished = null)
     {
-        if (active || scenarioEnded) return;
+        if (active || scenarioEnded || validationRunning) return;
 
+        dialogueSession++;
+        teacherReportPending = false;
+        fallbackMode = false;
         currentRole = role;
 
         NPCSpeech npcSpeech = SpeechOf(role);
@@ -126,6 +138,15 @@ dialogueUI.SetTarget(
         this.lines = lines != null && lines.Length > 0
             ? lines
             : GetDefaultLines(role);
+
+        if (voiceOnlyDialogue && role != NpcRole.Teacher)
+        {
+            this.lines = new[] { new DialogueLineData
+            {
+                speakerName = NameOf(role),
+                text = this.lines[0].text
+            } };
+        }
 
         choiceCallback = onChoiceSelected;
         finishCallback = onDialogueFinished;
@@ -176,8 +197,6 @@ dialogueUI.SetTarget(
                 return;
 
             case TeacherPhase.Counseling:
-                teacherContext = actionContextSummary;
-
                 StartNpcDialogue(
                     NpcRole.Teacher,
                     new DialogueLineData[]
@@ -214,7 +233,7 @@ dialogueUI.SetTarget(
 
     private void ShowLine()
     {
-        if (lines == null || lineIndex >= lines.Length)
+        if (lines == null || lineIndex < 0 || lineIndex >= lines.Length)
         {
             EndDialogue();
             return;
@@ -227,10 +246,11 @@ dialogueUI.SetTarget(
         StopAllSpeech();
         (SpeechOf(currentRole) ?? dialogueSpeech)?.Speak(line.text);
 
+        dialogueUI.SetVoiceInputAvailable(TryGetVoiceRole(out _));
         dialogueUI.Show(
-            line.speakerName,
+            NameOf(currentRole),
             line.text,
-            line.choices,
+            voiceOnlyDialogue && !fallbackMode ? null : line.choices,
             choiceIndex
         );
     }
@@ -243,6 +263,19 @@ dialogueUI.SetTarget(
             return;
 
         lastInputFrame = Time.frameCount;
+
+        if (teacherReportPending && currentRole == NpcRole.Teacher)
+        {
+            teacherReportPending = false;
+            TeacherState.Phase = TeacherPhase.Done;
+            Debug.Log("[Teacher] REPORT SUCCESS");
+            EndDialogue();
+            TeacherState.RaiseReportDone();
+            return;
+        }
+
+        if (lines == null || lineIndex < 0 || lineIndex >= lines.Length)
+            return;
 
         DialogueLineData line = lines[lineIndex];
 
@@ -265,7 +298,8 @@ dialogueUI.SetTarget(
 
     public void ChangeChoice()
     {
-        if (!active || waiting || lines == null)
+        if (!active || waiting || lines == null || lineIndex < 0 || lineIndex >= lines.Length
+            || (voiceOnlyDialogue && !fallbackMode))
             return;
 
         DialogueLineData line = lines[lineIndex];
@@ -276,7 +310,7 @@ dialogueUI.SetTarget(
         choiceIndex = (choiceIndex + 1) % line.choices.Length;
 
         dialogueUI.Show(
-            line.speakerName,
+            NameOf(currentRole),
             line.text,
             line.choices,
             choiceIndex
@@ -287,8 +321,10 @@ dialogueUI.SetTarget(
     {
         if (!active) return;
 
+        dialogueSession++;
         StopAllCoroutines();
         fallbackMode = false;
+        teacherReportPending = false;
 
         active = false;
         waiting = false;
@@ -412,7 +448,7 @@ if (gameObject.scene.name != "Test_Jeongheon" &&
 
     public void ShowBottleThanks()
     {
-        if (scenarioEnded)
+        if (scenarioEnded || bottleThanksShown)
             return;
         if (waiting || (active && currentRole != NpcRole.Victim))
         {
@@ -421,6 +457,9 @@ if (gameObject.scene.name != "Test_Jeongheon" &&
         }
 
         bottleThanksPending = false;
+        bottleThanksShown = true;
+        fallbackMode = false;
+        dialogueUI.ShowStatus("");
 
         var thanks = new DialogueLineData
         {

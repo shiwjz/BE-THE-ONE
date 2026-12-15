@@ -20,6 +20,21 @@ public class VRDialogueUI : MonoBehaviour
 
     private Transform currentNpc;
     private bool showInFrontOfViewer;
+    private bool voiceInputAvailable;
+
+    public void SetVoiceInputAvailable(bool available)
+    {
+        voiceInputAvailable = available;
+    }
+
+    private string GuideFor(string[] choices)
+    {
+        if (choices != null && choices.Length > 0)
+            return "B: 선택지 이동 / A: 확정";
+        return voiceInputAvailable
+            ? "왼손 검지 트리거를 누른 채 말하고 놓으세요. / A: 대화 닫기"
+            : "A: 확인";
+    }
 
 
     public void ShowNpcLine(string name, string text)
@@ -144,6 +159,7 @@ public class VRDialogueUI : MonoBehaviour
             nameText.text = speaker;
             npcText.text = message;
             prefabChoiceText.text = "";
+            prefabChoiceText.enabled = choices != null && choices.Length > 0;
 
             if (choices != null)
             {
@@ -157,8 +173,8 @@ public class VRDialogueUI : MonoBehaviour
 
             if (prefabGuideText != null)
             {
-                prefabGuideText.enabled = choices != null && choices.Length > 0;
-                prefabGuideText.text = "B: 선택지 이동 / A: 확정";
+                prefabGuideText.enabled = true;
+                prefabGuideText.text = GuideFor(choices);
             }
 
             return;
@@ -172,6 +188,7 @@ public class VRDialogueUI : MonoBehaviour
         titleText.text = speaker;
         bodyText.text = message;
         choiceText.text = "";
+        choiceText.enabled = choices != null && choices.Length > 0;
 
         if (choices != null)
         {
@@ -183,8 +200,7 @@ public class VRDialogueUI : MonoBehaviour
             }
         }
 
-        guideText.text =
-            "A: 확인 / B: 선택 변경";
+        guideText.text = GuideFor(choices);
 
         UpdatePosition();
     }

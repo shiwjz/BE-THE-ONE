@@ -12,7 +12,7 @@ public partial class DialogueManager
     {
         return new DialogueLineData
         {
-            speakerName = voiceOnlyDialogue ? NameOf(currentRole) : name,
+            speakerName = NameOf(currentRole),
             text = text,
             choices = choices,
             choiceLabels = labels
@@ -31,6 +31,7 @@ public partial class DialogueManager
 
                 if (debugStage >= 3)
                 {
+                    victimAskedForHelp = true;
                     lines = new[]
                     {
                         FallbackLine(
@@ -136,7 +137,7 @@ public partial class DialogueManager
                             : "무슨 일이 있었는지 알려줄래?",
                         new[]
                         {
-                            "가해 학생이 교실에서 피해 학생을 놀렸어요.",
+                            "최민식이 교실에서 김민서를 놀리고 책상을 발로 찼어요.",
                             "친구가 힘들어하고 있어요.",
                             "나중에 다시 말씀드릴게요."
                         },
@@ -197,15 +198,13 @@ public partial class DialogueManager
                 && choiceIndex == 0
         };
 
-        Debug.Log(
-            "[Fallback] " + currentRole +
-            " | " + result.transcript +
-            " | 라벨: " + string.Join(",", labels));
+        var trust = TrustForLog(currentRole);
+        int? beforeTrust = trust != null ? (int?)trust.TrustScore : null;
 
         dialogueUI.ShowPlayerLine(result.transcript);
 
         if (voiceOnlyDialogue && currentRole == NpcRole.Victim && debugStage >= 3
-            && Array.IndexOf(labels, "promise_help") >= 0
+            && victimAskedForHelp && Array.IndexOf(labels, "promise_help") >= 0
             && ActionRecordManager.Instance is { } actions
             && !actions.HasDone(PlayerActionType.VictimAskedHelp))
         {
@@ -213,6 +212,20 @@ public partial class DialogueManager
         }
 
         OnTurnResult?.Invoke(currentRole, result);
+
+        if (currentRole == NpcRole.Victim)
+        {
+            if (debugStage >= 3 && !victimAskedForHelp)
+            {
+                victimAskedForHelp = true;
+                result.reply = "혹시 나 좀 도와줄 수 있어?";
+            }
+            else if (debugStage < 3)
+            {
+                victimAskedForHelp = false;
+                result.reply = GetFallbackReply(line, labels);
+            }
+        }
 
         if (currentRole == NpcRole.Teacher)
         {
@@ -224,6 +237,7 @@ public partial class DialogueManager
             }
             else
             {
+                result.reply = "누가 어떤 행동을 했는지 알려줄래?";
                 StartFallbackChoices(currentRole, true);
             }
         }
@@ -243,6 +257,7 @@ public partial class DialogueManager
             dialogueUI.ShowStatus("A: 대화 닫기");
         }
 
+        LogTurn("Fallback", currentRole, result, trust, beforeTrust);
         return true;
     }
 
