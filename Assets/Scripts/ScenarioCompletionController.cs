@@ -39,26 +39,19 @@ public class ScenarioCompletionController : MonoBehaviour
     }
 
     private void Update()
+{
+    if (!started || ended || ActionRecordManager.Instance == null)
+        return;
+
+    if (ActionRecordManager.Instance.RequestedAdultHelp)
     {
-        if (!started || ended || ActionRecordManager.Instance == null)
-            return;
-
-        if (ActionRecordManager.Instance.RequestedAdultHelp)
-        {
-            EndScenario();
-        }
-        else if (Time.realtimeSinceStartup - startTime >= 300f)
-        {
-            if (timeoutBell != null && viewer != null)
-                AudioSource.PlayClipAtPoint(timeoutBell, viewer.position);
-
-            EndScenario();
-        }
-        else
-        {
-            HandleEndConfirmation();
-        }
+        EndScenario();
     }
+    else
+    {
+        HandleEndConfirmation();
+    }
+}
 
     private void HandleEndConfirmation()
     {
@@ -155,8 +148,52 @@ public class ScenarioCompletionController : MonoBehaviour
     }
 
     private void PositionCanvas(Canvas canvas)
+{
+    if (viewer != null)
     {
-        if (viewer != null)
-            canvas.transform.SetPositionAndRotation(viewer.position + viewer.forward * 1.5f, viewer.rotation);
+        float distance = canvas == resultCanvas
+            ? 0.3f
+            : 1.5f;
+
+        canvas.transform.SetPositionAndRotation(
+            viewer.position + viewer.forward * distance,
+            viewer.rotation
+        );
     }
+}
+
+    [ContextMenu("Test Result A")]
+private void TestResultA()
+{
+    if (!Application.isPlaying) return;
+
+    endingCutscene.PlayEnding("A", () =>
+        ShowResult(
+            "엔딩 A · 공감과 신뢰",
+            "테스트용 결과 피드백입니다."
+        ));
+}
+
+[ContextMenu("Test Result B")]
+private void TestResultB()
+{
+    if (!Application.isPlaying) return;
+
+    endingCutscene.PlayEnding("B", () =>
+        ShowResult(
+            "엔딩 B · 안전한 도움 요청",
+            "테스트용 결과 피드백입니다."
+        ));
+}
+
+[ContextMenu("Test Result C")]
+private void TestResultC()
+{
+    if (!Application.isPlaying) return;
+
+    ShowResult(
+        "엔딩 C · 도움 요청 없이 종료",
+        "테스트용 결과 피드백입니다."
+    );
+}
 }

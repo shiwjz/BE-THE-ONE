@@ -56,10 +56,15 @@ public class EndingCutsceneController : MonoBehaviour
         SetAlpha(selectedImage, 0f);
 
         selectedImage.gameObject.SetActive(true);
-        endingCanvas.SetActive(true);
+endingCanvas.SetActive(true);
 
-        // 일러스트 등장
-        yield return Fade(selectedImage, 0f, 1f);
+SetAlpha(selectedImage, 0f);
+
+// 검은 화면 먼저 표시
+yield return new WaitForSecondsRealtime(0.3f);
+
+// 일러스트 등장
+yield return Fade(selectedImage, 0f, 1f);
 
         // 일러스트 유지
         yield return new WaitForSecondsRealtime(
