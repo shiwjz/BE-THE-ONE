@@ -116,7 +116,7 @@ public class ActionRecordManager : MonoBehaviour
         if (!RequestedAdultHelp)
             return "C";
 
-        return victimTrust >= 70 ? "A" : "B";
+        return HasDone(PlayerActionType.Called117) && victimTrust >= 70 ? "A" : "B";
     }
 
     public string BuildResultFeedback()
